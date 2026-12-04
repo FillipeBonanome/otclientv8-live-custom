@@ -1,0 +1,107 @@
+SpellRow < UIWidget
+  height: 34
+  background-color: alpha
+  tooltip: Click for details
+
+  $hover:
+    background-color: #ffffff22
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 3
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: words
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    margin-left: 8
+    color: #8fb0d0
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: stats
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    color: #c8c8c8
+    text-auto-resize: true
+    phantom: true
+
+SpellsWindow < MainWindow
+  id: spellsWindow
+  !text: tr('Spells')
+  size: 500 540
+  @onEscape: modules.game_spells.hide()
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    height: 16
+    text: -
+
+  TextEdit
+    id: search
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    placeholder: Search by name or words...
+
+  CheckBox
+    id: hideLocked
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    width: 220
+    text: Hide locked spells
+
+  ScrollablePanel
+    id: list
+    anchors.top: hideLocked.bottom
+    anchors.left: parent.left
+    anchors.right: listScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: listScroll
+
+  VerticalScrollBar
+    id: listScroll
+    anchors.top: hideLocked.bottom
+    anchors.bottom: closeButton.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 34
+    pixels-scroll: true
+
+  Label
+    id: hint
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    margin-right: 8
+    color: #a0a0a0
+    text-align: left
+    text: Click a spell to see its details.
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_spells.hide()

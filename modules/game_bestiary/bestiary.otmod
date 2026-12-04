@@ -1,0 +1,8 @@
+Module
+  name: game_bestiary
+  description: Bestiary windows (monster list and monster details) for the !bestiary command
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ bestiary ]
+  @onLoad: init()
+  @onUnload: terminate()

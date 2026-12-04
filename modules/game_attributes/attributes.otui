@@ -1,0 +1,123 @@
+AttrSection < UIWidget
+  height: 20
+  background-color: #00000066
+  font: verdana-11px-rounded
+  color: #ffd45a
+  text-align: left
+  text-offset: 6 3
+  focusable: false
+  margin-top: 4
+
+AttrRow < UIWidget
+  height: 16
+  focusable: false
+  background-color: alpha
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 12
+    color: #c8c8c8
+    text-auto-resize: true
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    color: white
+    text-auto-resize: true
+
+AttributesWindow < MainWindow
+  id: attributesWindow
+  !text: tr('Character Attributes')
+  size: 440 520
+  @onEscape: modules.game_attributes.hide()
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  HealthBar
+    id: hpBar
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  ManaBar
+    id: mpBar
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+
+  ProgressBar
+    id: expBar
+    background-color: #c8a030
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+
+  TextEdit
+    id: search
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    placeholder: Search attribute...
+
+  CheckBox
+    id: hideEmpty
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    width: 200
+    text: Hide empty values
+    checked: true
+
+  ScrollablePanel
+    id: list
+    anchors.top: hideEmpty.bottom
+    anchors.left: parent.left
+    anchors.right: listScroll.left
+    anchors.bottom: refreshButton.top
+    margin-top: 6
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: listScroll
+
+  VerticalScrollBar
+    id: listScroll
+    anchors.top: hideEmpty.bottom
+    anchors.bottom: refreshButton.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 24
+    pixels-scroll: true
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_attributes.hide()

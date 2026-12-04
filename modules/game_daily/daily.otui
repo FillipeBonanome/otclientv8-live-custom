@@ -1,0 +1,106 @@
+DailyCard < Panel
+  height: 96
+  image-source: /images/ui/panel_flat
+  image-border: 1
+  padding: 6
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    color: #ffd45a
+    text-auto-resize: true
+
+  Label
+    id: done
+    anchors.top: parent.top
+    anchors.right: parent.right
+    color: #c8c8c8
+    text-auto-resize: true
+
+  Label
+    id: monster
+    anchors.top: title.bottom
+    anchors.left: parent.left
+    margin-top: 4
+    color: white
+    text-auto-resize: true
+
+  ProgressBar
+    id: progress
+    background-color: #3fa34d
+    anchors.top: monster.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+
+  Label
+    id: reward
+    anchors.top: progress.bottom
+    anchors.left: parent.left
+    margin-top: 4
+    color: #c8c8c8
+    text-auto-resize: true
+
+  Button
+    id: reroll
+    !text: tr('Reroll')
+    width: 74
+    height: 20
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+
+DailyWindow < MainWindow
+  id: dailyWindow
+  !text: tr('Daily Contracts')
+  size: 440 520
+  @onEscape: modules.game_daily.hide()
+
+  Label
+    id: intro
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    text-auto-resize: true
+    text-align: left
+    color: #a0a0a0
+    text: -
+
+  Panel
+    id: cards
+    anchors.top: intro.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    height: 306
+    layout:
+      type: verticalBox
+      spacing: 6
+
+  Label
+    id: footer
+    anchors.top: cards.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    text-align: left
+    text-wrap: true
+    text-auto-resize: true
+    color: #c8c8c8
+    text: -
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_daily.hide()

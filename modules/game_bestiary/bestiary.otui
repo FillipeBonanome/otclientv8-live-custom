@@ -1,0 +1,194 @@
+BestiaryRow < UIWidget
+  height: 22
+  background-color: alpha
+  tooltip: Click for details
+
+  $hover:
+    background-color: #ffffff22
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: stats
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    color: #c8c8c8
+    text-auto-resize: true
+    phantom: true
+
+BestiaryPropRow < UIWidget
+  height: 16
+  background-color: alpha
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    color: #c8c8c8
+    text-auto-resize: true
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    color: white
+    text-auto-resize: true
+
+BestiaryListWindow < MainWindow
+  id: bestiaryListWindow
+  !text: tr('Bestiary')
+  size: 500 540
+  @onEscape: modules.game_bestiary.hideList()
+
+  Label
+    id: summary
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    height: 16
+    text: -
+
+  ProgressBar
+    id: discoveredBar
+    background-color: #3fa34d
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  TextEdit
+    id: search
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    placeholder: Search monster...
+
+  ScrollablePanel
+    id: list
+    anchors.top: search.bottom
+    anchors.left: parent.left
+    anchors.right: listScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: listScroll
+
+  VerticalScrollBar
+    id: listScroll
+    anchors.top: search.bottom
+    anchors.bottom: closeButton.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 22
+    pixels-scroll: true
+
+  Button
+    id: helpButton
+    !text: tr('Help')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_bestiary.hideList()
+
+BestiaryDetailWindow < MainWindow
+  id: bestiaryDetailWindow
+  !text: tr('Bestiary')
+  size: 440 560
+  @onEscape: modules.game_bestiary.hideDetail()
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  ProgressBar
+    id: killsBar
+    background-color: #3fa34d
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  ProgressBar
+    id: levelBar
+    background-color: #c8a030
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+
+  Panel
+    id: props
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 16
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    padding: 2
+    layout:
+      type: verticalBox
+
+  MultilineTextEdit
+    id: body
+    anchors.top: props.bottom
+    anchors.left: parent.left
+    anchors.right: bodyScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 8
+    margin-bottom: 8
+    vertical-scrollbar: bodyScroll
+    text-wrap: true
+
+  VerticalScrollBar
+    id: bodyScroll
+    anchors.top: body.top
+    anchors.bottom: body.bottom
+    anchors.right: parent.right
+    step: 16
+    pixels-scroll: true
+
+  Button
+    id: listButton
+    !text: tr('Bestiary list')
+    width: 100
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_bestiary.hideDetail()

@@ -1,0 +1,8 @@
+Module
+  name: game_spells
+  description: Spell list window (replaces the !spells text dialog)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ spells ]
+  @onLoad: init()
+  @onUnload: terminate()

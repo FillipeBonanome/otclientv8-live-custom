@@ -1,0 +1,8 @@
+Module
+  name: game_attributes
+  description: Dynamic character attributes window (replaces the !attributes text dialog)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ attributes ]
+  @onLoad: init()
+  @onUnload: terminate()

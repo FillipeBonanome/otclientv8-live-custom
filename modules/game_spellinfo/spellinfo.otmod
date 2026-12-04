@@ -1,0 +1,8 @@
+Module
+  name: game_spellinfo
+  description: Spell details window (replaces the !spell text dialog)
+  sandboxed: true
+  dependencies: [ game_interface ]
+  scripts: [ spellinfo ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,8 @@
+Module
+  name: game_daily
+  description: Daily contracts window (replaces the !daily text popup)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ daily ]
+  @onLoad: init()
+  @onUnload: terminate()
