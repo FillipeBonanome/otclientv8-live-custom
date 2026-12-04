@@ -35,8 +35,18 @@ BestiaryCategoryCard < UIWidget
     margin: 8
     phantom: true
 
+BestiaryStar < UIWidget
+  size: 9 10
+  image-source: /images/game/prey/prey_star
+  phantom: true
+
+BestiaryStarOff < UIWidget
+  size: 9 10
+  image-source: /images/game/prey/prey_nostar
+  phantom: true
+
 BestiaryCard < UIWidget
-  size: 112 134
+  size: 112 148
   background-color: #00000066
   border-width: 1
   border-color: #3a3a3a
@@ -68,13 +78,25 @@ BestiaryCard < UIWidget
 
   Label
     id: info
-    anchors.bottom: parent.bottom
+    anchors.bottom: stars.top
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-bottom: 4
+    margin-bottom: 3
     text-align: center
     color: #a0a0a0
     phantom: true
+
+  Panel
+    id: stars
+    height: 10
+    width: 100
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 6
+    phantom: true
+    layout:
+      type: horizontalBox
+      spacing: 2
 
 BestiaryPropRow < UIWidget
   height: 16
@@ -237,7 +259,7 @@ BestiaryListWindow < MainWindow
         margin-top: 8
         layout:
           type: grid
-          cell-size: 112 134
+          cell-size: 112 148
           cell-spacing: 6
           flow: true
         vertical-scrollbar: cardsScroll
@@ -248,7 +270,7 @@ BestiaryListWindow < MainWindow
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         margin-top: 8
-        step: 140
+        step: 154
         pixels-scroll: true
 
   Button

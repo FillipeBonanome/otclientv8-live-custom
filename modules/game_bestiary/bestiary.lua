@@ -271,12 +271,19 @@ function renderCards()
       local name, info = card:getChildById('name'), card:getChildById('info')
       if m.found then
         name:setText(m.name)
-        info:setText('Level ' .. m.level .. '/' .. m.maxLevel .. '  -  ' .. formatNumber(m.kills))
+        info:setText(formatNumber(m.kills) .. ' kills')
+        -- one star per level of knowledge: gold for the levels reached, gray for the ones that are missing
+        local stars = card:getChildById('stars')
+        local count = math.max(1, m.maxLevel)
+        stars:setWidth(count * 11 - 2)
+        for i = 1, count do
+          g_ui.createWidget(i <= m.level and 'BestiaryStar' or 'BestiaryStarOff', stars)
+        end
+        card:setTooltip('Click for details   (level ' .. m.level .. ' of ' .. m.maxLevel .. ')')
         if m.level >= m.maxLevel then
           card:setBorderColor('#ffd45a')
           name:setColor('#ffd45a')
         end
-        card:setTooltip('Click for details')
         card.onClick = function()
           hideList()
           if g_game.isOnline() then g_game.talk('!bestiary ' .. m.name) end
