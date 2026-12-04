@@ -1,0 +1,8 @@
+Module
+  name: game_ranking
+  description: Ranking window (highscores and achievement ranking) for the !rank command
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ ranking ]
+  @onLoad: init()
+  @onUnload: terminate()

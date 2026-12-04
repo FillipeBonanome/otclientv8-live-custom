@@ -1,0 +1,146 @@
+RankBoardRow < UIWidget
+  height: 22
+  background-color: alpha
+
+  $hover:
+    background-color: #ffffff22
+
+  $on:
+    background-color: #4a78c8aa
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+RankRow < UIWidget
+  height: 24
+  margin-top: 2
+
+  ProgressBar
+    id: bar
+    anchors.fill: parent
+    background-color: #3a5a8a
+    phantom: true
+
+  Label
+    id: position
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    width: 28
+    text-align: left
+    color: white
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: position.right
+    anchors.verticalCenter: parent.verticalCenter
+    color: white
+    font: verdana-11px-rounded
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+RankingWindow < MainWindow
+  id: rankingWindow
+  !text: tr('Ranking')
+  size: 660 540
+  @onEscape: modules.game_ranking.hide()
+
+  ScrollablePanel
+    id: boards
+    width: 180
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: closeButton.top
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: boards.right
+    anchors.right: parent.right
+    margin-left: 10
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: Select a ranking
+
+  Label
+    id: subtitle
+    anchors.top: prev.bottom
+    anchors.left: boards.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 2
+    text-align: center
+    color: #a0a0a0
+    height: 14
+    text: -
+
+  ScrollablePanel
+    id: list
+    anchors.top: prev.bottom
+    anchors.left: boards.right
+    anchors.right: listScroll.left
+    anchors.bottom: footer.top
+    margin-left: 10
+    margin-top: 8
+    margin-bottom: 6
+    layout:
+      type: verticalBox
+    vertical-scrollbar: listScroll
+
+  VerticalScrollBar
+    id: listScroll
+    anchors.top: subtitle.bottom
+    anchors.bottom: footer.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 6
+    step: 26
+    pixels-scroll: true
+
+  Label
+    id: footer
+    anchors.bottom: closeButton.top
+    anchors.left: boards.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-bottom: 8
+    height: 14
+    text-align: left
+    color: #c8c8c8
+    text: -
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_ranking.hide()
