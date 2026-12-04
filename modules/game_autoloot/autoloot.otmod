@@ -1,0 +1,8 @@
+Module
+  name: game_autoloot
+  description: Autoloot window (item list, rarity and attribute filters, ignored items), fed by extended opcode 105
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ autoloot ]
+  @onLoad: init()
+  @onUnload: terminate()

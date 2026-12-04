@@ -1,0 +1,298 @@
+AutolootRow < UIWidget
+  height: 38
+  background-color: #00000044
+  margin-top: 2
+
+  Item
+    id: icon
+    size: 34 34
+    virtual: true
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+
+  Label
+    id: name
+    anchors.left: prev.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+
+  Label
+    id: itemId
+    anchors.right: removeButton.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    color: #808080
+    text-auto-resize: true
+
+  Button
+    id: removeButton
+    !text: tr('Remove')
+    width: 64
+    height: 20
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+
+AutolootAttribute < CheckBox
+  height: 18
+  margin-top: 3
+  width: 300
+
+AutolootPage < Panel
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+
+AutolootWindow < MainWindow
+  id: autolootWindow
+  !text: tr('Autoloot')
+  size: 640 560
+  @onEscape: modules.game_autoloot.hide()
+
+  Label
+    id: summary
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  Button
+    id: tabItems
+    !text: tr('Items')
+    width: 120
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 8
+
+  Button
+    id: tabFilters
+    !text: tr('Filters')
+    width: 120
+    anchors.top: tabItems.top
+    anchors.left: prev.right
+    margin-left: 4
+
+  Button
+    id: tabIgnored
+    !text: tr('Ignored items')
+    width: 120
+    anchors.top: tabItems.top
+    anchors.left: prev.right
+    margin-left: 4
+
+  Panel
+    id: pages
+    anchors.top: tabItems.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-top: 8
+    margin-bottom: 8
+
+    AutolootPage
+      id: pageItems
+
+      UIWidget
+        id: itemsDrop
+        height: 40
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        background-color: #2a3a2a
+        border-width: 1
+        border-color: #5a8a5a
+
+        Label
+          anchors.fill: parent
+          text-align: center
+          color: #a8d0a8
+          text: Drop an item here (from a backpack or the ground) to add it to your autoloot
+          phantom: true
+
+      TextEdit
+        id: itemsInput
+        anchors.top: itemsDrop.bottom
+        anchors.left: parent.left
+        anchors.right: itemsAdd.left
+        margin-top: 6
+        margin-right: 6
+        placeholder: Or type the name or the id of an item
+
+      Button
+        id: itemsAdd
+        !text: tr('Add')
+        width: 70
+        anchors.top: itemsDrop.bottom
+        anchors.right: parent.right
+        margin-top: 6
+
+      TextEdit
+        id: itemsSearch
+        anchors.top: itemsInput.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 6
+        placeholder: Search in the list...
+
+      ScrollablePanel
+        id: itemsList
+        anchors.top: itemsSearch.bottom
+        anchors.left: parent.left
+        anchors.right: itemsScroll.left
+        anchors.bottom: parent.bottom
+        margin-top: 6
+        layout:
+          type: verticalBox
+        vertical-scrollbar: itemsScroll
+
+      VerticalScrollBar
+        id: itemsScroll
+        anchors.top: itemsSearch.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 6
+        step: 40
+        pixels-scroll: true
+
+    AutolootPage
+      id: pageFilters
+
+      Label
+        id: rarityLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: Pick every item with this rarity or better:
+        color: #c8c8c8
+        text-auto-resize: true
+
+      ComboBox
+        id: rarityCombo
+        width: 160
+        anchors.top: rarityLabel.bottom
+        anchors.left: parent.left
+        margin-top: 4
+
+      CheckBox
+        id: uniqueCheck
+        width: 300
+        anchors.top: rarityCombo.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        text: Pick every unique item
+
+      Label
+        id: attrLabel
+        anchors.top: uniqueCheck.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        text: Pick items that rolled any of these attributes:
+        color: #c8c8c8
+        text-auto-resize: true
+
+      ScrollablePanel
+        id: attrList
+        anchors.top: attrLabel.bottom
+        anchors.left: parent.left
+        anchors.right: attrScroll.left
+        anchors.bottom: parent.bottom
+        margin-top: 6
+        layout:
+          type: verticalBox
+        vertical-scrollbar: attrScroll
+
+      VerticalScrollBar
+        id: attrScroll
+        anchors.top: attrLabel.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 6
+        step: 21
+        pixels-scroll: true
+
+    AutolootPage
+      id: pageIgnored
+
+      UIWidget
+        id: ignoreDrop
+        height: 40
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        background-color: #3a2a2a
+        border-width: 1
+        border-color: #8a5a5a
+
+        Label
+          anchors.fill: parent
+          text-align: center
+          color: #d0a8a8
+          text: Drop an item here to NEVER pick it up, even if it matches a filter
+          phantom: true
+
+      TextEdit
+        id: ignoreInput
+        anchors.top: ignoreDrop.bottom
+        anchors.left: parent.left
+        anchors.right: ignoreAdd.left
+        margin-top: 6
+        margin-right: 6
+        placeholder: Or type the name or the id of an item
+
+      Button
+        id: ignoreAdd
+        !text: tr('Add')
+        width: 70
+        anchors.top: ignoreDrop.bottom
+        anchors.right: parent.right
+        margin-top: 6
+
+      ScrollablePanel
+        id: ignoreList
+        anchors.top: ignoreInput.bottom
+        anchors.left: parent.left
+        anchors.right: ignoreScroll.left
+        anchors.bottom: parent.bottom
+        margin-top: 6
+        layout:
+          type: verticalBox
+        vertical-scrollbar: ignoreScroll
+
+      VerticalScrollBar
+        id: ignoreScroll
+        anchors.top: ignoreInput.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 6
+        step: 40
+        pixels-scroll: true
+
+  Button
+    id: clearButton
+    !text: tr('Clear list')
+    width: 90
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: filtersButton
+    !text: tr('Reset filters')
+    width: 100
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    margin-left: 6
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_autoloot.hide()
