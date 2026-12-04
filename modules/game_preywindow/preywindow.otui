@@ -1,0 +1,215 @@
+PreyStar < UIWidget
+  size: 9 10
+  image-source: /images/game/prey/prey_star
+  phantom: true
+
+PreyStarOff < UIWidget
+  size: 9 10
+  image-source: /images/game/prey/prey_nostar
+  phantom: true
+
+PreyHeader < UIWidget
+  height: 20
+  background-color: #00000066
+  font: verdana-11px-rounded
+  color: #ffd45a
+  text-align: left
+  text-offset: 6 3
+  focusable: false
+
+PreyOptionRow < UIWidget
+  height: 24
+  background-color: #00000044
+  margin-top: 2
+
+  Panel
+    id: stars
+    height: 10
+    width: 40
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    phantom: true
+    layout:
+      type: horizontalBox
+      spacing: 2
+
+  Label
+    id: name
+    anchors.left: stars.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 16
+    width: 80
+    color: white
+    text-align: left
+
+  Label
+    id: bonus
+    anchors.left: name.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 70
+    color: #7fe07f
+    text-align: left
+
+  Label
+    id: price
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    color: #ffd45a
+    text-auto-resize: true
+
+PreyWindow < MainWindow
+  id: preyWindow
+  !text: tr('Prey')
+  size: 480 560
+  @onEscape: modules.game_preywindow.hide()
+
+  Panel
+    id: card
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 190
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    padding: 8
+
+    UICreature
+      id: sprite
+      size: 110 110
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 8
+      margin-left: 8
+
+    Label
+      id: monster
+      anchors.top: parent.top
+      anchors.left: sprite.right
+      anchors.right: parent.right
+      margin-top: 8
+      margin-left: 16
+      color: white
+      font: verdana-11px-rounded
+      text-align: left
+      height: 16
+      text: -
+
+    Label
+      id: level
+      anchors.top: monster.bottom
+      anchors.left: sprite.right
+      anchors.right: parent.right
+      margin-top: 2
+      margin-left: 16
+      color: #a0a0a0
+      text-align: left
+      height: 14
+      text: -
+
+    Label
+      id: bonus
+      anchors.top: level.bottom
+      anchors.left: sprite.right
+      anchors.right: parent.right
+      margin-top: 10
+      margin-left: 16
+      color: #ffd45a
+      font: verdana-11px-rounded
+      text-align: left
+      height: 16
+      text: -
+
+    Label
+      id: effect
+      anchors.top: bonus.bottom
+      anchors.left: sprite.right
+      anchors.right: parent.right
+      margin-top: 2
+      margin-left: 16
+      color: #c8c8c8
+      text-align: left
+      text-wrap: true
+      height: 30
+      text: -
+
+    Panel
+      id: stars
+      height: 10
+      width: 40
+      anchors.top: effect.bottom
+      anchors.left: sprite.right
+      margin-top: 4
+      margin-left: 16
+      phantom: true
+      layout:
+        type: horizontalBox
+        spacing: 2
+
+    Label
+      id: time
+      anchors.bottom: timeBar.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 4
+      text-align: center
+      color: white
+      height: 14
+      text: -
+
+    ProgressBar
+      id: timeBar
+      background-color: #3fa34d
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+  Label
+    id: hint
+    anchors.top: card.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    text-wrap: true
+    text-auto-resize: true
+    text-align: center
+    color: #a0a0a0
+    text: -
+
+  ScrollablePanel
+    id: info
+    anchors.top: hint.bottom
+    anchors.left: parent.left
+    anchors.right: infoScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 8
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: infoScroll
+
+  VerticalScrollBar
+    id: infoScroll
+    anchors.top: hint.bottom
+    anchors.bottom: closeButton.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 8
+    step: 26
+    pixels-scroll: true
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_preywindow.hide()

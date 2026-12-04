@@ -1,0 +1,8 @@
+Module
+  name: game_preywindow
+  description: Prey window (active prey with the creature sprite, bonus, time left and the available bonuses), fed by extended opcode 109
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ preywindow ]
+  @onLoad: init()
+  @onUnload: terminate()
