@@ -8,10 +8,9 @@ local button
 function init()
   g_ui.importStyle('bestiary')
   connect(g_game, { onGameEnd = destroyWindows })
-  -- front = true: the first of the right buttons, where it is always visible even when many buttons share the top bar
   button = modules.client_topmenu.addRightGameButton('bestiaryButton', tr('Bestiary'), '/images/topbuttons/bestiary', function()
     if g_game.isOnline() then g_game.talk('!bestiary') end
-  end, true)
+  end)
 end
 
 function terminate()
