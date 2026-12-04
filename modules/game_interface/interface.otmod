@@ -33,6 +33,7 @@ Module
     - game_titles
     - game_ranking
     - game_buffs
+    - game_rarity
     - game_playertrade
     - game_bugreport
     - game_playerdeath

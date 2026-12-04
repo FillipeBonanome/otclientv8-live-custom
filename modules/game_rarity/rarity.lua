@@ -1,0 +1,116 @@
+-- game_rarity: border color of the item slots by rarity / unique. The server (ProtocolGame::sendRarityContainer / sendRarityInventory)
+-- pushes, whenever a container or the equipment changes:
+--   "C|containerId|slot=code,slot=code"   all the slots of that container that have a rarity (slots start at 0)
+--   "I|slot=code,slot=code"               the equipment slots (1 head ... 10 ammo)
+-- code = "unique" or the lower case name of the rarity. Items on the ground are not marked.
+local OPCODE = 104
+
+local COLORS = {
+  uncommon = '#3fbf3f', -- green
+  rare = '#3f8fff',     -- blue
+  epic = '#b050ff',     -- purple
+  legendary = '#ff9a1f', -- orange
+  unique = '#ffd45a',   -- gold
+}
+local DEFAULT_COLOR = '#c0c0c0' -- a rarity with another name
+
+local containers = {}  -- container id -> { [slot] = code }
+local inventory = {}   -- slot -> code
+
+function init()
+  ProtocolGame.registerExtendedOpcode(OPCODE, onOpcode)
+  connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
+  connect(Container, { onClose = onContainerClose })
+  if g_game.isOnline() then onGameStart() end
+end
+
+function terminate()
+  disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
+  disconnect(Container, { onClose = onContainerClose })
+  ProtocolGame.unregisterExtendedOpcode(OPCODE)
+  clear()
+end
+
+function onGameStart()
+  -- the containers are pushed by the server; the equipment is asked once
+  scheduleEvent(function()
+    local protocol = g_game.getProtocolGame()
+    if protocol and g_game.isOnline() and g_game.getFeature(GameExtendedOpcode) then
+      protocol:sendExtendedOpcode(OPCODE, 'inventory')
+    end
+  end, 800)
+end
+
+function onGameEnd()
+  clear()
+end
+
+function onContainerClose(container)
+  containers[container:getId()] = nil
+end
+
+function clear()
+  paintInventory({})
+  containers, inventory = {}, {}
+end
+
+local function parse(list)
+  local result = {}
+  for slot, code in tostring(list or ''):gmatch("(%d+)=([%w_]+)") do
+    result[tonumber(slot)] = code
+  end
+  return result
+end
+
+local function paint(widget, code)
+  if not widget then return end
+  if code then
+    widget:setBorderWidth(2)
+    widget:setBorderColor(COLORS[code] or DEFAULT_COLOR)
+  else
+    widget:setBorderWidth(0)
+  end
+end
+
+function paintInventory(state)
+  local panel = modules.game_inventory and modules.game_inventory.inventoryPanel
+  if not panel then return end
+  for slot = 1, 10 do
+    paint(panel:getChildById('slot' .. slot), state[slot])
+  end
+end
+
+local function paintContainer(containerId, state, attempt)
+  local container = g_game.getContainer(containerId)
+  if not container then return end
+  local panel = container.itemsPanel
+  if not panel then
+    -- the window is created by game_containers; try again a moment later
+    if (attempt or 0) < 5 then
+      scheduleEvent(function() paintContainer(containerId, containers[containerId] or state, (attempt or 0) + 1) end, 60)
+    end
+    return
+  end
+  for slot = 0, container:getCapacity() - 1 do
+    paint(panel:getChildById('item' .. slot), state[slot])
+  end
+end
+
+function onOpcode(protocol, opcode, buffer)
+  local ok, err = pcall(function()
+    buffer = tostring(buffer)
+    local kind = buffer:sub(1, 1)
+    if kind == 'C' then
+      local id, list = buffer:match("^C|(%d+)|(.*)$")
+      if id then
+        id = tonumber(id)
+        containers[id] = parse(list)
+        paintContainer(id, containers[id])
+      end
+    elseif kind == 'I' then
+      inventory = parse(buffer:match("^I|(.*)$"))
+      paintInventory(inventory)
+    end
+  end)
+  if not ok then g_logger.error('[game_rarity] ' .. tostring(err)) end
+end

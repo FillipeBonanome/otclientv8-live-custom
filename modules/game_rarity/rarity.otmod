@@ -1,0 +1,8 @@
+Module
+  name: game_rarity
+  description: Paints the border of the item slots (containers and equipment) by the rarity of the item (fed by extended opcode 104)
+  sandboxed: true
+  dependencies: [ game_interface, game_containers, game_inventory ]
+  scripts: [ rarity ]
+  @onLoad: init()
+  @onUnload: terminate()
