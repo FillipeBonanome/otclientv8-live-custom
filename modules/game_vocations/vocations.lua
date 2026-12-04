@@ -39,7 +39,10 @@ local function parse(text)
     if first then
       first = false
     else
-      local id, name, promoted, premium, current, desc, promotedDesc, ratings = line:match("^(%d+)|(.-)|(.-)|(%d)|(%d)|(.-)|(.-)|([%d,]*)$")
+      local id, name, promoted, premium, current, desc, promotedDesc, ratings, locked = line:match("^(%d+)|(.-)|(.-)|(%d)|(%d)|(.-)|(.-)|([%d,]*)|(%d)$")
+      if not id then
+        id, name, promoted, premium, current, desc, promotedDesc, ratings = line:match("^(%d+)|(.-)|(.-)|(%d)|(%d)|(.-)|(.-)|([%d,]*)$")
+      end
       if not id then
         id, name, promoted, premium, current, desc, promotedDesc = line:match("^(%d+)|(.-)|(.-)|(%d)|(%d)|(.-)|(.*)$")
       end
@@ -47,7 +50,7 @@ local function parse(text)
         local scores = {}
         for n in (ratings or ''):gmatch("%d+") do table.insert(scores, tonumber(n)) end
         table.insert(vocations, { id = tonumber(id), name = name, promoted = promoted, premium = premium == '1',
-                                  current = current == '1', description = desc, promotedDescription = promotedDesc,
+                                  current = current == '1', locked = locked == '1', description = desc, promotedDescription = promotedDesc,
                                   ratings = #scores == #AXES and scores or nil })
       end
     end
@@ -98,17 +101,23 @@ local function selectVocation(index)
   local v = vocations[index]
   if not v then return end
   window.title:setText(v.name)
-  local sub = v.premium and 'Premium' or 'Free'
-  if v.promoted ~= '' then sub = sub .. '   |   Promotion: ' .. v.promoted end
-  window.subtitle:setText(sub)
-  local text = v.description
-  if v.promoted ~= '' and v.promotedDescription ~= '' then
-    text = text .. "\n\n" .. v.promoted .. ":\n" .. v.promotedDescription
+  local sub, text
+  if v.locked then
+    sub = 'Locked'
+    text = 'This vocation is still a secret. Only its ratings are known; discover how to unlock it.'
+  else
+    sub = v.premium and 'Premium' or 'Free'
+    if v.promoted ~= '' then sub = sub .. '   |   Promotion: ' .. v.promoted end
+    text = v.description
+    if v.promoted ~= '' and v.promotedDescription ~= '' then
+      text = text .. "\n\n" .. v.promoted .. ":\n" .. v.promotedDescription
+    end
   end
+  window.subtitle:setText(sub)
   window.description:setText(text)
   window.description:setEditable(false)
   window.description:setCursorVisible(false)
-  window.detailsButton:setEnabled(true)
+  window.detailsButton:setEnabled(not v.locked)
   showRadar(v)
   for i, row in ipairs(window.list:getChildren()) do
     row:setOn(i == index)
@@ -142,7 +151,9 @@ function handleText(itemId, text)
     for i, v in ipairs(vocations) do
       local row = g_ui.createWidget('VocationRow', window.list)
       row:getChildById('name'):setText(v.name)
-      if v.current then
+      if v.locked then
+        row:getChildById('name'):setColor('#808080')
+      elseif v.current then
         row:getChildById('tag'):setText('(you)')
         row:getChildById('name'):setColor('#ffd45a')
         current = i
