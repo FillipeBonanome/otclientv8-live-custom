@@ -1,35 +1,79 @@
-BestiaryRow < UIWidget
-  height: 44
-  background-color: alpha
-  tooltip: Click for details
+BestiaryCategoryCard < UIWidget
+  size: 170 168
+  background-color: #00000066
+  border-width: 1
+  border-color: #3a3a3a
 
   $hover:
     background-color: #ffffff22
 
   UICreature
     id: sprite
-    size: 40 40
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 4
+    size: 84 84
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
     phantom: true
 
   Label
     id: name
-    anchors.left: sprite.right
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 8
+    anchors.top: sprite.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    text-align: center
     color: white
-    text-auto-resize: true
+    font: verdana-11px-rounded
+    phantom: true
+
+  ProgressBar
+    id: bar
+    background-color: #3fa34d
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 8
+    phantom: true
+
+BestiaryCard < UIWidget
+  size: 112 134
+  background-color: #00000066
+  border-width: 1
+  border-color: #3a3a3a
+
+  $hover:
+    background-color: #ffffff22
+
+  UICreature
+    id: sprite
+    size: 76 76
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 6
     phantom: true
 
   Label
-    id: stats
+    id: name
+    anchors.top: sprite.bottom
+    anchors.left: parent.left
     anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
-    margin-right: 8
-    color: #c8c8c8
-    text-auto-resize: true
+    margin-top: 4
+    margin-left: 4
+    margin-right: 4
+    height: 28
+    text-wrap: true
+    text-align: center
+    color: white
+    phantom: true
+
+  Label
+    id: info
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 4
+    text-align: center
+    color: #a0a0a0
     phantom: true
 
 BestiaryPropRow < UIWidget
@@ -55,7 +99,7 @@ BestiaryPropRow < UIWidget
 BestiaryListWindow < MainWindow
   id: bestiaryListWindow
   !text: tr('Bestiary')
-  size: 500 540
+  size: 800 600
   @onEscape: modules.game_bestiary.hideList()
 
   Label
@@ -71,40 +115,141 @@ BestiaryListWindow < MainWindow
   ProgressBar
     id: discoveredBar
     background-color: #3fa34d
-    anchors.top: prev.bottom
+    anchors.top: summary.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 6
 
-  TextEdit
-    id: search
-    anchors.top: prev.bottom
+  Panel
+    id: pages
+    anchors.top: discoveredBar.bottom
     anchors.left: parent.left
     anchors.right: parent.right
+    anchors.bottom: closeButton.top
     margin-top: 8
-    placeholder: Search monster...
-
-  ScrollablePanel
-    id: list
-    anchors.top: search.bottom
-    anchors.left: parent.left
-    anchors.right: listScroll.left
-    anchors.bottom: closeButton.top
-    margin-top: 6
     margin-bottom: 8
-    layout:
-      type: verticalBox
-    vertical-scrollbar: listScroll
 
-  VerticalScrollBar
-    id: listScroll
-    anchors.top: search.bottom
-    anchors.bottom: closeButton.top
-    anchors.right: parent.right
-    margin-top: 6
-    margin-bottom: 8
-    step: 22
-    pixels-scroll: true
+    Panel
+      id: pageCategories
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+
+      Label
+        id: chooseLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        text-align: center
+        color: #a0a0a0
+        text: Choose a category to see its creatures
+
+      ScrollablePanel
+        id: categoryCards
+        anchors.top: chooseLabel.bottom
+        anchors.left: parent.left
+        anchors.right: categoryScroll.left
+        anchors.bottom: parent.bottom
+        margin-top: 8
+        layout:
+          type: grid
+          cell-size: 170 168
+          cell-spacing: 8
+          flow: true
+        vertical-scrollbar: categoryScroll
+
+      VerticalScrollBar
+        id: categoryScroll
+        anchors.top: chooseLabel.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 8
+        step: 176
+        pixels-scroll: true
+
+    Panel
+      id: pageMonsters
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+
+      Button
+        id: backButton
+        !text: tr('< Categories')
+        width: 110
+        anchors.top: parent.top
+        anchors.left: parent.left
+
+      Label
+        id: categoryTitle
+        anchors.top: parent.top
+        anchors.left: backButton.right
+        anchors.right: parent.right
+        margin-left: 10
+        height: 22
+        background-color: #00000066
+        font: verdana-11px-rounded
+        color: #ffd45a
+        text-align: left
+        text-offset: 6 4
+        text: -
+
+      TextEdit
+        id: search
+        width: 220
+        anchors.top: backButton.bottom
+        anchors.left: parent.left
+        margin-top: 6
+        placeholder: Search monster...
+
+      Button
+        id: filterAll
+        !text: tr('All')
+        width: 80
+        anchors.top: search.top
+        anchors.left: search.right
+        margin-left: 10
+
+      Button
+        id: filterFound
+        !text: tr('Discovered')
+        width: 90
+        anchors.top: search.top
+        anchors.left: prev.right
+        margin-left: 4
+
+      Button
+        id: filterUnknown
+        !text: tr('Unknown')
+        width: 80
+        anchors.top: search.top
+        anchors.left: prev.right
+        margin-left: 4
+
+      ScrollablePanel
+        id: cards
+        anchors.top: search.bottom
+        anchors.left: parent.left
+        anchors.right: cardsScroll.left
+        anchors.bottom: parent.bottom
+        margin-top: 8
+        layout:
+          type: grid
+          cell-size: 112 134
+          cell-spacing: 6
+          flow: true
+        vertical-scrollbar: cardsScroll
+
+      VerticalScrollBar
+        id: cardsScroll
+        anchors.top: search.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 8
+        step: 140
+        pixels-scroll: true
 
   Button
     id: helpButton
@@ -112,6 +257,14 @@ BestiaryListWindow < MainWindow
     width: 80
     anchors.bottom: parent.bottom
     anchors.left: parent.left
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    margin-left: 6
 
   Button
     id: closeButton
