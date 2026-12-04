@@ -13,7 +13,7 @@ local BOARDS = {
   { key = 'fish', label = 'Fishing', command = 'fish' },
   { key = 'achievements', label = 'Achievements', command = 'achievements' },
 }
-local MEDALS = { '#d8b030', '#b8b8c8', '#b87333' } -- gold, silver, bronze
+local MEDALS = { '#b8921f', '#7d7d8c', '#9c5f2a' } -- gold, silver, bronze (dark enough for white text)
 
 local window, button
 local data = {}          -- board key -> parsed board
@@ -172,7 +172,6 @@ function render()
     bar:setPercent(top > 0 and math.max(4, math.floor(e.value * 100 / top)) or 0)
     bar:setBackgroundColor(own and '#3fa34d' or MEDALS[e.position] and (MEDALS[e.position]) or '#3a5a8a')
     if own then row:getChildById('name'):setColor('#ffffff') end
-    if e.position <= 3 and not own then row:getChildById('position'):setColor('#101010') row:getChildById('name'):setColor('#101010') row:getChildById('value'):setColor('#101010') end
   end
   if #board.entries == 0 then
     window.subtitle:setText('Nobody in this ranking yet.')
