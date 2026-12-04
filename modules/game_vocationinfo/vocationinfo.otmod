@@ -1,0 +1,8 @@
+Module
+  name: game_vocationinfo
+  description: Vocation details window (replaces the !vocation text dialog)
+  sandboxed: true
+  dependencies: [ game_interface ]
+  scripts: [ vocationinfo ]
+  @onLoad: init()
+  @onUnload: terminate()

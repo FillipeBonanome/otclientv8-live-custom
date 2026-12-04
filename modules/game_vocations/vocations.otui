@@ -1,0 +1,118 @@
+VocationRow < UIWidget
+  height: 22
+  background-color: alpha
+
+  $hover:
+    background-color: #ffffff22
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: tag
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    color: #ffd45a
+    text-auto-resize: true
+    phantom: true
+
+VocationsWindow < MainWindow
+  id: vocationsWindow
+  !text: tr('Vocations')
+  size: 600 440
+  @onEscape: modules.game_vocations.hide()
+
+  ScrollablePanel
+    id: list
+    width: 200
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: closeButton.top
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: listScroll
+
+  VerticalScrollBar
+    id: listScroll
+    anchors.top: list.top
+    anchors.bottom: list.bottom
+    anchors.left: list.right
+    margin-left: 2
+    step: 22
+    pixels-scroll: true
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: listScroll.right
+    anchors.right: parent.right
+    margin-left: 10
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: Select a vocation
+
+  Label
+    id: subtitle
+    anchors.top: prev.bottom
+    anchors.left: listScroll.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 2
+    text-align: center
+    color: #a0a0a0
+    height: 14
+    text: -
+
+  MultilineTextEdit
+    id: description
+    anchors.top: prev.bottom
+    anchors.left: listScroll.right
+    anchors.right: descScroll.left
+    anchors.bottom: closeButton.top
+    margin-left: 10
+    margin-top: 8
+    margin-bottom: 8
+    vertical-scrollbar: descScroll
+    text-wrap: true
+
+  VerticalScrollBar
+    id: descScroll
+    anchors.top: description.top
+    anchors.bottom: description.bottom
+    anchors.right: parent.right
+    step: 16
+    pixels-scroll: true
+
+  Button
+    id: detailsButton
+    !text: tr('Details')
+    width: 90
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    enabled: false
+
+  Button
+    id: mineButton
+    !text: tr('My vocation')
+    width: 100
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    margin-left: 6
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_vocations.hide()

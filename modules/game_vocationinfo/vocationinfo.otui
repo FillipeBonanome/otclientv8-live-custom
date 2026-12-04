@@ -1,0 +1,93 @@
+VocationPropRow < UIWidget
+  height: 16
+  background-color: alpha
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    color: #c8c8c8
+    text-auto-resize: true
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    color: white
+    text-auto-resize: true
+
+VocationInfoWindow < MainWindow
+  id: vocationInfoWindow
+  !text: tr('Vocation')
+  size: 430 470
+  @onEscape: modules.game_vocationinfo.hide()
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  Label
+    id: premium
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    color: #a0a0a0
+    height: 14
+    text: -
+
+  MultilineTextEdit
+    id: description
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: descScroll.left
+    margin-top: 8
+    height: 120
+    vertical-scrollbar: descScroll
+    text-wrap: true
+
+  VerticalScrollBar
+    id: descScroll
+    anchors.top: description.top
+    anchors.bottom: description.bottom
+    anchors.right: parent.right
+    step: 16
+    pixels-scroll: true
+
+  Panel
+    id: props
+    anchors.top: description.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 16
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    padding: 2
+    layout:
+      type: verticalBox
+
+  Button
+    id: listButton
+    !text: tr('All vocations')
+    width: 100
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_vocationinfo.hide()

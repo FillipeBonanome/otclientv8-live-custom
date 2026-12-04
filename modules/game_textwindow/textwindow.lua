@@ -25,7 +25,7 @@ end
 
 function onGameEditText(id, itemId, maxLength, text, writer, time)
   -- the server's !attributes dialog is shown by the game_attributes module instead
-  for _, name in ipairs({'game_attributes', 'game_daily', 'game_spells', 'game_spellinfo', 'game_bestiary'}) do
+  for _, name in ipairs({'game_attributes', 'game_daily', 'game_spells', 'game_spellinfo', 'game_bestiary', 'game_vocationinfo', 'game_vocations'}) do
     local mod = modules[name]
     if mod and mod.handleText(itemId, text) then
       return

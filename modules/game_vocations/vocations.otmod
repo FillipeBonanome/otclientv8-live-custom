@@ -1,0 +1,8 @@
+Module
+  name: game_vocations
+  description: Vocation list window with the description of each vocation (!vocations)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ vocations ]
+  @onLoad: init()
+  @onUnload: terminate()
