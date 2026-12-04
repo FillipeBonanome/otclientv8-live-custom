@@ -2,7 +2,7 @@
 --   list text:   "Bestiary list" / "discovered|total|points|totalPoints" / "name|kills|level|maxLevel|nextKills" ...
 --   detail text: "Bestiary - Name (ID n)", blank, "Key: value" lines, ..., free text (elements, loot, footer)
 local OPCODE = 107
-local listWindow, detailWindow
+local listWindow, detailWindow, sheetWindow
 local button
 local overview            -- {discovered, total, points, totalPoints, categories = {{name, found, total}}}
 local lists = {}          -- category -> { items = {...}, truncated }
@@ -15,6 +15,7 @@ function init()
   -- flat gray silhouette of the creatures that were not discovered yet
   pcall(function() g_shaders.createOutfitShader('outfit_gray', '/shaders/outfit_default_vertex', '/shaders/outfit_gray_fragment') end)
   ProtocolGame.registerExtendedOpcode(OPCODE, onOpcode)
+  registerSheet()
   connect(g_game, { onGameEnd = destroyWindows })
   button = modules.client_topmenu.addRightGameButton('bestiaryButton', tr('Bestiary'), '/images/topbuttons/bestiary', function()
     if g_game.isOnline() then g_game.talk('!bestiary') end
@@ -24,6 +25,7 @@ end
 function terminate()
   disconnect(g_game, { onGameEnd = destroyWindows })
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
+  unregisterSheet()
   if button then button:destroy() button = nil end
   destroyWindows()
 end
@@ -31,6 +33,7 @@ end
 function destroyWindows()
   if listWindow then listWindow:destroy() listWindow = nil end
   if detailWindow then detailWindow:destroy() detailWindow = nil end
+  if sheetWindow then sheetWindow:destroy() sheetWindow = nil end
   overview, lists, selectedCategory = nil, {}, nil
 end
 
@@ -377,4 +380,182 @@ function showDetail(text)
   detailWindow.body:setEditable(false)
   detailWindow.body:setCursorVisible(false)
   show(detailWindow)
+end
+
+-- sheet of a monster (extended opcode 108) -------------------------------------------------------------------------
+-- "D|name|id" "S|outfit" "K|kills|level|maxLevel|expBonus|points|maxPoints|killsToNext|killsPerLevel" "H|hp" "E|exp" "A|armor|defense|speed"
+-- "V|elementsKnown|lootKnown|chancesKnown" "R|element|percent" "L|itemId|clientId|name|tier|chance"
+local SHEET_OPCODE = 108
+local TIER_ORDER = { 'common', 'uncommon', 'rare', 'veryrare' }
+local TIERS = {
+  common = { label = 'Common', color = '#c8c8c8' },
+  uncommon = { label = 'Uncommon', color = '#3fbf3f' },
+  rare = { label = 'Rare', color = '#3f8fff' },
+  veryrare = { label = 'Very rare', color = '#b050ff' },
+}
+local RESIST_GOOD, RESIST_BAD = '#3fbf3f', '#e04040'
+local ELEMENT_NAMES = { physical = 'Physical', energy = 'Energy', earth = 'Earth', fire = 'Fire', ice = 'Ice', holy = 'Holy', death = 'Death', drown = 'Drown' }
+
+function hideSheet() if sheetWindow then sheetWindow:hide() end end
+
+function registerSheet()
+  ProtocolGame.registerExtendedOpcode(SHEET_OPCODE, onSheetOpcode)
+end
+
+function unregisterSheet()
+  ProtocolGame.unregisterExtendedOpcode(SHEET_OPCODE)
+  if sheetWindow then sheetWindow:destroy() sheetWindow = nil end
+end
+
+local function sectionHeader(parent, text)
+  local header = g_ui.createWidget('BestiarySectionHeader', parent)
+  header:setText(text)
+  return header
+end
+
+local function infoLabel(parent, text, color)
+  local label = g_ui.createWidget('Label', parent)
+  label:setText(text)
+  label:setColor(color or '#a0a0a0')
+  label:setTextWrap(true)
+  label:setTextAutoResize(true)
+  label:setMarginTop(6)
+  return label
+end
+
+local function addResistRow(parent, element, value)
+  local row = g_ui.createWidget('BestiaryResistRow', parent)
+  row:getChildById('name'):setText(ELEMENT_NAMES[element] or element)
+  local track = row:getChildById('track')
+  local fill = track:getChildById('fill')
+  local label = row:getChildById('value')
+  -- the track is 240 px wide with the axis in the middle: 100% is 120 px to the right (resistance) or to the left (weakness)
+  local pixels = math.min(120, math.floor(math.abs(value) * 1.2))
+  if value > 0 then
+    fill:setBackgroundColor(RESIST_GOOD)
+    fill:setMarginLeft(121)
+    fill:setWidth(math.max(1, pixels))
+    label:setText(value >= 100 and 'Immune' or ('+' .. value .. '%'))
+    label:setColor(RESIST_GOOD)
+  elseif value < 0 then
+    fill:setBackgroundColor(RESIST_BAD)
+    fill:setMarginLeft(120 - pixels)
+    fill:setWidth(math.max(1, pixels))
+    label:setText(value .. '%')
+    label:setColor(RESIST_BAD)
+  else
+    fill:setWidth(0)
+    label:setText('0%')
+    label:setColor('#808080')
+  end
+end
+
+function onSheetOpcode(protocol, opcode, buffer)
+  local ok, err = pcall(function()
+    local sheet = { resists = {}, loot = {}, known = {} }
+    for _, line in ipairs(splitLines(tostring(buffer))) do
+      local p = split(line)
+      if p[1] == 'D' then sheet.name, sheet.id = p[2], p[3]
+      elseif p[1] == 'S' then sheet.outfit = parseOutfit(p[2])
+      elseif p[1] == 'K' then
+        sheet.kills, sheet.level, sheet.maxLevel = tonumber(p[2]) or 0, tonumber(p[3]) or 0, tonumber(p[4]) or 0
+        sheet.bonus, sheet.points, sheet.maxPoints, sheet.toNext = p[5] or '0', p[6] or '0', p[7] or '0', tonumber(p[8]) or 0
+        sheet.perLevel = p[9] or ''
+      elseif p[1] == 'H' then sheet.hp = p[2]
+      elseif p[1] == 'E' then sheet.exp = p[2]
+      elseif p[1] == 'A' then sheet.armor, sheet.defense, sheet.speed = p[2], p[3], p[4]
+      elseif p[1] == 'V' then sheet.known = { elements = p[2] == '1', loot = p[3] == '1', chances = p[4] == '1' }
+      elseif p[1] == 'R' then table.insert(sheet.resists, { element = p[2], value = tonumber(p[3]) or 0 })
+      elseif p[1] == 'L' then
+        table.insert(sheet.loot, { id = tonumber(p[2]) or 0, clientId = tonumber(p[3]) or 0, name = p[4] or '?', tier = p[5] or 'common',
+                                   chance = tonumber(p[6]) or -1 })
+      end
+    end
+    showSheet(sheet)
+  end)
+  if not ok then g_logger.error('[game_bestiary] ' .. tostring(err)) end
+end
+
+function showSheet(sheet)
+  if not sheetWindow then
+    sheetWindow = g_ui.createWidget('BestiarySheetWindow', rootWidget)
+    sheetWindow.listButton.onClick = function()
+      hideSheet()
+      if g_game.isOnline() then g_game.talk('!bestiary') end
+    end
+  end
+  local w = sheetWindow
+  w:setText(sheet.name or 'Bestiary')
+  w.title:setText(sheet.name or '')
+  setSprite(w.sprite, sheet.outfit)
+
+  -- knowledge level as stars, kills and the way to the next level
+  w.stars:destroyChildren()
+  local count = math.max(1, sheet.maxLevel or 1)
+  w.stars:setWidth(count * 11 - 2)
+  for i = 1, count do g_ui.createWidget(i <= (sheet.level or 0) and 'BestiaryStar' or 'BestiaryStarOff', w.stars) end
+  w.progress:setText(string.format('Knowledge level %d / %d   -   %s kills   -   +%s%% experience', sheet.level or 0, sheet.maxLevel or 0,
+    formatNumber(sheet.kills or 0), sheet.bonus or '0'))
+  if (sheet.toNext or 0) > 0 then
+    local total = 0
+    local needed = {}
+    for n in (sheet.perLevel or ''):gmatch("%d+") do table.insert(needed, tonumber(n)) end
+    local nextTotal = needed[(sheet.level or 0) + 1] or (sheet.kills + sheet.toNext)
+    w.killsBar:setPercent(math.min(100, math.floor((sheet.kills or 0) * 100 / math.max(1, nextTotal))))
+    w.killsBar:setText(string.format('%s / %s kills to the next level', formatNumber(sheet.kills or 0), formatNumber(nextTotal)))
+  else
+    w.killsBar:setPercent(100)
+    w.killsBar:setBackgroundColor('#c8a030')
+    w.killsBar:setText('Knowledge complete')
+  end
+
+  local function value(v) return (v == nil or v == '?') and '???' or v end
+  w.stats:setText(string.format('Hitpoints %s   |   Experience %s   |   Armor %s   |   Defense %s   |   Speed %s',
+    value(sheet.hp), value(sheet.exp), value(sheet.armor), value(sheet.defense), value(sheet.speed)))
+
+  -- resistances (bars) and loot (by rarity group)
+  local content = w.content
+  content:destroyChildren()
+  sectionHeader(content, 'Resistances')
+  if sheet.known.elements then
+    for _, r in ipairs(sheet.resists) do addResistRow(content, r.element, r.value) end
+    infoLabel(content, 'Green: the creature resists the element. Red: it takes extra damage from it.')
+  else
+    infoLabel(content, 'Unknown. Reach knowledge level 3 to learn how this creature resists each element.')
+  end
+
+  sectionHeader(content, 'Loot')
+  if not sheet.known.loot then
+    infoLabel(content, 'Unknown. Reach knowledge level 3 to learn what this creature drops.')
+  elseif #sheet.loot == 0 then
+    infoLabel(content, 'This creature drops nothing.')
+  else
+    for _, tier in ipairs(TIER_ORDER) do
+      local items = {}
+      for _, item in ipairs(sheet.loot) do if item.tier == tier then table.insert(items, item) end end
+      if #items > 0 then
+        local header = g_ui.createWidget('Label', content)
+        header:setText(TIERS[tier].label .. '  (' .. #items .. ')')
+        header:setColor(TIERS[tier].color)
+        header:setMarginTop(8)
+        local grid = g_ui.createWidget('BestiaryLootGrid', content)
+        grid:setHeight(math.ceil(#items / 12) * 38)
+        for _, item in ipairs(items) do
+          local slot = g_ui.createWidget('Item', grid)
+          slot:setItemId(item.clientId)
+          slot:setVirtual(true)
+          local tip = item.name
+          if sheet.known.chances and item.chance >= 0 then tip = tip .. string.format('  -  %.2f%%', item.chance) end
+          slot:setTooltip(tip)
+        end
+      end
+    end
+    if not sheet.known.chances then
+      infoLabel(content, 'Complete the knowledge of this creature (all levels) to see the drop chance of each item when you hover it.')
+    end
+  end
+
+  w:show()
+  w:raise()
+  w:focus()
 end

@@ -386,3 +386,178 @@ BestiaryDetailWindow < MainWindow
     anchors.bottom: parent.bottom
     anchors.right: parent.right
     @onClick: modules.game_bestiary.hideDetail()
+
+BestiaryResistRow < UIWidget
+  height: 22
+  background-color: alpha
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    width: 70
+    color: #c8c8c8
+    text-align: left
+
+  UIWidget
+    id: track
+    width: 240
+    height: 12
+    anchors.left: name.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    background-color: #00000099
+    border-width: 1
+    border-color: #3a3a3a
+
+    UIWidget
+      id: axis
+      width: 1
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-left: 120
+      background-color: #909090
+
+    UIWidget
+      id: fill
+      height: 10
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 0
+      width: 0
+      background-color: #3fbf3f
+
+  Label
+    id: value
+    anchors.left: track.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+
+BestiarySectionHeader < UIWidget
+  height: 20
+  background-color: #00000066
+  font: verdana-11px-rounded
+  color: #ffd45a
+  text-align: left
+  text-offset: 6 3
+  margin-top: 8
+  focusable: false
+
+BestiaryLootGrid < Panel
+  height: 38
+  layout:
+    type: grid
+    cell-size: 36 36
+    cell-spacing: 2
+    flow: true
+
+BestiarySheetWindow < MainWindow
+  id: bestiarySheetWindow
+  !text: tr('Bestiary')
+  size: 560 680
+  @onEscape: modules.game_bestiary.hideSheet()
+
+  UICreature
+    id: sprite
+    size: 72 72
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: sprite.right
+    anchors.right: parent.right
+    margin-left: 12
+    color: #ffd45a
+    font: verdana-11px-rounded
+    text-align: left
+    height: 16
+    text: -
+
+  Panel
+    id: stars
+    height: 10
+    width: 100
+    anchors.top: title.bottom
+    anchors.left: sprite.right
+    margin-top: 6
+    margin-left: 12
+    layout:
+      type: horizontalBox
+      spacing: 2
+
+  Label
+    id: progress
+    anchors.top: stars.bottom
+    anchors.left: sprite.right
+    anchors.right: parent.right
+    margin-top: 4
+    margin-left: 12
+    color: #c8c8c8
+    text-align: left
+    height: 14
+    text: -
+
+  ProgressBar
+    id: killsBar
+    background-color: #3fa34d
+    anchors.top: progress.bottom
+    anchors.left: sprite.right
+    anchors.right: parent.right
+    margin-top: 4
+    margin-left: 12
+
+  Label
+    id: stats
+    anchors.top: sprite.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    height: 18
+    background-color: #00000066
+    text-align: center
+    color: white
+    text-offset: 0 3
+    text: -
+
+  ScrollablePanel
+    id: content
+    anchors.top: stats.bottom
+    anchors.left: parent.left
+    anchors.right: contentScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: contentScroll
+
+  VerticalScrollBar
+    id: contentScroll
+    anchors.top: stats.bottom
+    anchors.bottom: closeButton.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 40
+    pixels-scroll: true
+
+  Button
+    id: listButton
+    !text: tr('Bestiary')
+    width: 90
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_bestiary.hideSheet()
