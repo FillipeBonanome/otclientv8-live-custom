@@ -1,0 +1,6 @@
+RarityFrame < UIWidget
+  anchors.fill: parent
+  phantom: true
+  focusable: false
+  border-width: 0
+  border-color: white

@@ -14,19 +14,21 @@ local COLORS = {
 }
 local DEFAULT_COLOR = '#c0c0c0' -- a rarity with another name
 
+local paintContainer -- defined below
 local containers = {}  -- container id -> { [slot] = code }
 local inventory = {}   -- slot -> code
 
 function init()
+  g_ui.importStyle('rarity')
   ProtocolGame.registerExtendedOpcode(OPCODE, onOpcode)
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
-  connect(Container, { onClose = onContainerClose })
+  connect(Container, { onClose = onContainerClose, onSizeChange = onContainerRefresh })
   if g_game.isOnline() then onGameStart() end
 end
 
 function terminate()
   disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
-  disconnect(Container, { onClose = onContainerClose })
+  disconnect(Container, { onClose = onContainerClose, onSizeChange = onContainerRefresh })
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
   clear()
 end
@@ -49,6 +51,14 @@ function onContainerClose(container)
   containers[container:getId()] = nil
 end
 
+-- the window of a container was rebuilt by the game: paint it again from the last state the server sent
+function onContainerRefresh(container)
+  local id = container:getId()
+  scheduleEvent(function()
+    if containers[id] then paintContainer(id, containers[id]) end
+  end, 30)
+end
+
 function clear()
   paintInventory({})
   containers, inventory = {}, {}
@@ -62,14 +72,22 @@ local function parse(list)
   return result
 end
 
+-- The border is a child widget of the slot, not the border of the slot itself: the game changes the border of the slot while an item
+-- is dragged over it (UIItem:onHoverChange / onDragLeave set it to 0), which used to erase the color.
 local function paint(widget, code)
   if not widget then return end
-  if code then
-    widget:setBorderWidth(2)
-    widget:setBorderColor(COLORS[code] or DEFAULT_COLOR)
-  else
-    widget:setBorderWidth(0)
+  local frame = widget:getChildById('rarityFrame')
+  if not code then
+    if frame then frame:setVisible(false) end
+    return
   end
+  if not frame then
+    frame = g_ui.createWidget('RarityFrame', widget)
+    frame:setId('rarityFrame')
+  end
+  frame:setBorderWidth(2)
+  frame:setBorderColor(COLORS[code] or DEFAULT_COLOR)
+  frame:setVisible(true)
 end
 
 function paintInventory(state)
@@ -80,7 +98,7 @@ function paintInventory(state)
   end
 end
 
-local function paintContainer(containerId, state, attempt)
+function paintContainer(containerId, state, attempt)
   local container = g_game.getContainer(containerId)
   if not container then return end
   local panel = container.itemsPanel
