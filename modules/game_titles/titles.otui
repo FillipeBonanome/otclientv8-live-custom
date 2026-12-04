@@ -1,0 +1,234 @@
+TitleTreeRow < UIWidget
+  height: 22
+  background-color: alpha
+
+  $hover:
+    background-color: #ffffff22
+
+  $on:
+    background-color: #4a78c8aa
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: count
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    color: #c8c8c8
+    text-auto-resize: true
+    phantom: true
+
+TitleHeader < UIWidget
+  height: 20
+  background-color: #00000066
+  font: verdana-11px-rounded
+  color: #ffd45a
+  text-align: left
+  text-offset: 6 3
+  focusable: false
+
+TitleCard < Panel
+  height: 80
+  image-source: /images/ui/panel_flat
+  image-border: 1
+  padding: 6
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    color: white
+    font: verdana-11px-rounded
+    text-auto-resize: true
+
+  Label
+    id: buff
+    anchors.top: title.bottom
+    anchors.left: parent.left
+    anchors.right: wearButton.left
+    margin-top: 3
+    margin-right: 6
+    height: 14
+    color: #7fe07f
+    text-align: left
+
+  Label
+    id: requirement
+    anchors.top: buff.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    color: #b0b0b0
+    text-align: left
+
+  ProgressBar
+    id: progress
+    background-color: #3fa34d
+    anchors.top: requirement.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+
+  Button
+    id: wearButton
+    !text: tr('Wear')
+    width: 70
+    height: 20
+    anchors.top: parent.top
+    anchors.right: parent.right
+
+TitlesWindow < MainWindow
+  id: titlesWindow
+  !text: tr('Titles')
+  size: 780 580
+  @onEscape: modules.game_titles.hide()
+
+  Label
+    id: summary
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  Panel
+    id: worn
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 42
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    padding: 5
+
+    Label
+      id: wornTitle
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #ffd45a
+      text-auto-resize: true
+      text: -
+
+    Label
+      id: wornBuff
+      anchors.top: wornTitle.bottom
+      anchors.left: parent.left
+      anchors.right: removeButton.left
+      margin-top: 3
+      margin-right: 6
+      color: #7fe07f
+      text-align: left
+      text: -
+
+    Button
+      id: removeButton
+      !text: tr('Remove')
+      width: 80
+      height: 20
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+
+  TextEdit
+    id: search
+    width: 220
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    placeholder: Search title...
+
+  Button
+    id: filterAll
+    !text: tr('All')
+    width: 80
+    anchors.top: search.top
+    anchors.left: search.right
+    margin-left: 12
+
+  Button
+    id: filterDone
+    !text: tr('Unlocked')
+    width: 80
+    anchors.top: search.top
+    anchors.left: prev.right
+    margin-left: 4
+
+  Button
+    id: filterPending
+    !text: tr('Pending')
+    width: 80
+    anchors.top: search.top
+    anchors.left: prev.right
+    margin-left: 4
+
+  ScrollablePanel
+    id: tree
+    width: 190
+    anchors.top: search.bottom
+    anchors.left: parent.left
+    anchors.bottom: closeButton.top
+    margin-top: 8
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+
+  ScrollablePanel
+    id: content
+    anchors.top: search.bottom
+    anchors.left: tree.right
+    anchors.right: contentScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 8
+    margin-left: 8
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+      spacing: 4
+    vertical-scrollbar: contentScroll
+
+  VerticalScrollBar
+    id: contentScroll
+    anchors.top: search.bottom
+    anchors.bottom: closeButton.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 8
+    step: 40
+    pixels-scroll: true
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Label
+    id: hint
+    anchors.bottom: parent.bottom
+    anchors.left: refreshButton.right
+    anchors.right: closeButton.left
+    margin-left: 10
+    color: #a0a0a0
+    text-align: left
+    text: You can only change your title inside a protection zone.
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_titles.hide()

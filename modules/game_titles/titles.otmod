@@ -1,0 +1,8 @@
+Module
+  name: game_titles
+  description: Titles window with categories, progress and wearing (fed by extended opcode 102)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ titles ]
+  @onLoad: init()
+  @onUnload: terminate()

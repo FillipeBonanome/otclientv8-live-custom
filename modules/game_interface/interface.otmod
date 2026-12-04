@@ -30,6 +30,7 @@ Module
     - game_vocationinfo
     - game_vocations
     - game_achievements
+    - game_titles
     - game_playertrade
     - game_bugreport
     - game_playerdeath
