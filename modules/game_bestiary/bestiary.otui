@@ -1,14 +1,22 @@
 BestiaryRow < UIWidget
-  height: 22
+  height: 44
   background-color: alpha
   tooltip: Click for details
 
   $hover:
     background-color: #ffffff22
 
+  UICreature
+    id: sprite
+    size: 40 40
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    phantom: true
+
   Label
     id: name
-    anchors.left: parent.left
+    anchors.left: sprite.right
     anchors.verticalCenter: parent.verticalCenter
     margin-left: 8
     color: white
@@ -119,11 +127,18 @@ BestiaryDetailWindow < MainWindow
   size: 440 560
   @onEscape: modules.game_bestiary.hideDetail()
 
+  UICreature
+    id: sprite
+    size: 64 64
+    anchors.top: parent.top
+    anchors.right: parent.right
+
   Label
     id: title
     anchors.top: parent.top
     anchors.left: parent.left
-    anchors.right: parent.right
+    anchors.right: sprite.left
+    margin-right: 8
     text-align: center
     color: #ffd45a
     font: verdana-11px-rounded
@@ -133,22 +148,24 @@ BestiaryDetailWindow < MainWindow
   ProgressBar
     id: killsBar
     background-color: #3fa34d
-    anchors.top: prev.bottom
+    anchors.top: title.bottom
     anchors.left: parent.left
-    anchors.right: parent.right
+    anchors.right: sprite.left
     margin-top: 8
+    margin-right: 8
 
   ProgressBar
     id: levelBar
     background-color: #c8a030
-    anchors.top: prev.bottom
+    anchors.top: killsBar.bottom
     anchors.left: parent.left
-    anchors.right: parent.right
+    anchors.right: sprite.left
     margin-top: 3
+    margin-right: 8
 
   Panel
     id: props
-    anchors.top: prev.bottom
+    anchors.top: sprite.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 8
@@ -172,9 +189,11 @@ BestiaryDetailWindow < MainWindow
 
   VerticalScrollBar
     id: bodyScroll
-    anchors.top: body.top
-    anchors.bottom: body.bottom
+    anchors.top: props.bottom
+    anchors.bottom: closeButton.top
     anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 8
     step: 16
     pixels-scroll: true
 

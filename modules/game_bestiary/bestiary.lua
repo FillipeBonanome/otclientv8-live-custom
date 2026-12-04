@@ -8,9 +8,10 @@ local button
 function init()
   g_ui.importStyle('bestiary')
   connect(g_game, { onGameEnd = destroyWindows })
+  -- front = true: the first of the right buttons, where it is always visible even when many buttons share the top bar
   button = modules.client_topmenu.addRightGameButton('bestiaryButton', tr('Bestiary'), '/images/topbuttons/bestiary', function()
     if g_game.isOnline() then g_game.talk('!bestiary') end
-  end)
+  end, true)
 end
 
 function terminate()
@@ -61,6 +62,26 @@ end
 
 -- list ---------------------------------------------------------------------------------------------------------
 
+-- "lookType,head,body,legs,feet,addons,itemClientId" -> the outfit table of UICreature (nil when there is no sprite)
+function parseOutfit(text)
+  local t = {}
+  for n in tostring(text or ''):gmatch("%d+") do table.insert(t, tonumber(n)) end
+  if #t < 7 then return nil end
+  if t[1] > 0 then return { type = t[1], head = t[2], body = t[3], legs = t[4], feet = t[5], addons = t[6] } end
+  if t[7] > 0 then return { type = 0, auxType = t[7] } end
+  return nil
+end
+
+function setSprite(widget, outfit)
+  if outfit then
+    widget:setOutfit(outfit)
+    widget:setVisible(true)
+  else
+    widget:setVisible(false)
+  end
+end
+
+
 local function formatNumber(n)
   return tostring(n):reverse():gsub("(%d%d%d)", "%1."):reverse():gsub("^%.", "")
 end
@@ -70,10 +91,10 @@ function showList(text)
   local discovered, total, points, totalPoints = (lines[2] or ''):match("^(%d+)|(%d+)|(%d+)|(%d+)")
   monsters = {}
   for i = 3, #lines do
-    local name, kills, level, maxLevel, nextKills = lines[i]:match("^(.-)|(%d+)|(%d+)|(%d+)|(%d+)$")
+    local name, kills, level, maxLevel, nextKills, sprite = lines[i]:match("^(.-)|(%d+)|(%d+)|(%d+)|(%d+)|?(.*)$")
     if name then
       table.insert(monsters, { name = name, kills = tonumber(kills), level = tonumber(level),
-                               maxLevel = tonumber(maxLevel), nextKills = tonumber(nextKills) })
+                               maxLevel = tonumber(maxLevel), nextKills = tonumber(nextKills), outfit = parseOutfit(sprite) })
     end
   end
   table.sort(monsters, function(a, b) return a.name:lower() < b.name:lower() end)
@@ -103,6 +124,7 @@ function refreshList()
     if filter == '' or m.name:lower():find(filter, 1, true) then
       local row = g_ui.createWidget('BestiaryRow', list)
       row:getChildById('name'):setText(m.name)
+      setSprite(row:getChildById('sprite'), m.outfit)
       local stats = row:getChildById('stats')
       local nextText = m.nextKills > 0 and (m.kills .. ' / ' .. m.nextKills) or (formatNumber(m.kills) .. ' (max)')
       stats:setText('Level ' .. m.level .. '/' .. m.maxLevel .. '   |   Kills ' .. nextText)
@@ -133,6 +155,7 @@ function showDetail(text)
   local lines = splitLines(text)
   local name = lines[1]:match("^Bestiary %- (.-) %(ID")
   local props, body = {}, {}
+  local sprite
   local bodyStarted = false
   for i = 2, #lines do
     local line = lines[i]
@@ -140,7 +163,9 @@ function showDetail(text)
       table.insert(body, line)
     elseif line ~= '' then
       local k, v = line:match("^(%S[^:]-): (.+)$")
-      if k then
+      if k == 'Sprite' then
+        sprite = parseOutfit(v)
+      elseif k then
         table.insert(props, { k, v })
       else
         bodyStarted = true
@@ -158,6 +183,7 @@ function showDetail(text)
   end
 
   detailWindow.title:setText(name or '')
+  setSprite(detailWindow.sprite, sprite)
   detailWindow:setText(name or 'Bestiary')
 
   local shown = {}

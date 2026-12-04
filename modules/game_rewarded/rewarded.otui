@@ -1,0 +1,137 @@
+RewardedRow < UIWidget
+  height: 58
+  background-color: #00000044
+  margin-top: 2
+
+  UICreature
+    id: sprite
+    size: 52 52
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: sprite.right
+    anchors.top: parent.top
+    margin-left: 10
+    margin-top: 12
+    color: white
+    font: verdana-11px-rounded
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: level
+    anchors.left: sprite.right
+    anchors.top: name.bottom
+    margin-left: 10
+    margin-top: 4
+    color: #a0a0a0
+    text-auto-resize: true
+    phantom: true
+
+RewardedWindow < MainWindow
+  id: rewardedWindow
+  !text: tr('Rewarded Creatures')
+  size: 700 540
+  @onEscape: modules.game_rewarded.hide()
+
+  Label
+    id: intro
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    text-wrap: true
+    text-auto-resize: true
+    color: #a0a0a0
+    text: Every time the server starts, some creatures are drawn to give a bonus. The list stays the same until the next restart.
+
+  Label
+    id: expTitle
+    anchors.top: intro.bottom
+    anchors.left: parent.left
+    margin-top: 10
+    width: 320
+    height: 20
+    background-color: #00000066
+    font: verdana-11px-rounded
+    color: #ffd45a
+    text-align: left
+    text-offset: 6 3
+    text: Experience
+
+  Label
+    id: lootTitle
+    anchors.top: expTitle.top
+    anchors.left: expTitle.right
+    margin-left: 20
+    width: 320
+    height: 20
+    background-color: #00000066
+    font: verdana-11px-rounded
+    color: #ffd45a
+    text-align: left
+    text-offset: 6 3
+    text: Loot
+
+  ScrollablePanel
+    id: expList
+    width: 300
+    anchors.top: expTitle.bottom
+    anchors.left: parent.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: expScroll
+
+  VerticalScrollBar
+    id: expScroll
+    anchors.top: expTitle.bottom
+    anchors.bottom: closeButton.top
+    anchors.left: expList.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 60
+    pixels-scroll: true
+
+  ScrollablePanel
+    id: lootList
+    width: 300
+    anchors.top: lootTitle.bottom
+    anchors.left: lootTitle.left
+    anchors.bottom: closeButton.top
+    margin-top: 6
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: lootScroll
+
+  VerticalScrollBar
+    id: lootScroll
+    anchors.top: lootTitle.bottom
+    anchors.bottom: closeButton.top
+    anchors.left: lootList.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 60
+    pixels-scroll: true
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_rewarded.hide()

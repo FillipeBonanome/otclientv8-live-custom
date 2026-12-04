@@ -35,6 +35,7 @@ Module
     - game_buffs
     - game_rarity
     - game_autoloot
+    - game_rewarded
     - game_playertrade
     - game_bugreport
     - game_playerdeath

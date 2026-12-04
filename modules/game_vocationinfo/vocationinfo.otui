@@ -58,9 +58,10 @@ VocationInfoWindow < MainWindow
 
   VerticalScrollBar
     id: descScroll
-    anchors.top: description.top
-    anchors.bottom: description.bottom
+    anchors.top: premium.bottom
     anchors.right: parent.right
+    margin-top: 8
+    height: 120
     step: 16
     pixels-scroll: true
 

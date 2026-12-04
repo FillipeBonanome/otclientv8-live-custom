@@ -1,0 +1,8 @@
+Module
+  name: game_rewarded
+  description: Rewarded creatures window with the sprite of each creature (!rewarded / !premiadas), fed by extended opcode 106
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ rewarded ]
+  @onLoad: init()
+  @onUnload: terminate()
