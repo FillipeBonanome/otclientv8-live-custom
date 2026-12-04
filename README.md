@@ -1,4 +1,52 @@
-# OTClientV8
+# Live Custom Client (OTClientV8)
+
+Client do **Live Custom Server**, baseado no [OTClientV8](https://github.com/OTCv8/otclientv8). Tudo funciona como no OTClientV8 original, com janelas novas para os sistemas customizados do servidor, que normalmente aparecem como caixas de texto.
+
+- Servidor: https://github.com/FillipeBonanome/Live-Custom-Server
+- Protocolo: Tibia **8.60** (os arquivos estão em `data/things/860`)
+
+## Como baixar e jogar
+
+1. Baixe o repositório: botão **Code** > **Download ZIP** (ou `git clone https://github.com/FillipeBonanome/otclientv8-live-custom.git`) e descompacte.
+2. Execute `otclient_dx.exe`. Se der problema de vídeo, use `otclient_gl.exe`. No Windows pode ser preciso instalar o [Visual C++ Redistributable](https://aka.ms/vs/16/release/vc_redist.x86.exe).
+3. Na tela de login escolha **ANOTHER**, informe o IP e a porta do servidor (padrão `7171`) e a versão **860**.
+4. Para atualizar, baixe o repositório de novo (ou `git pull`).
+
+## O que tem de novo
+
+Cada janela abre pelo comando do chat (o mesmo de antes) ou por um **botão novo na barra do lado direito**. O servidor continua mandando o texto de sempre, então o client padrão do Tibia segue funcionando; as janelas abaixo só existem neste client.
+
+| Módulo | Comando / botão | O que mostra |
+|---|---|---|
+| `game_attributes` | `!attributes`, botão **Attributes** | Barras de vida, mana e experiência, e todos os atributos por seção, com busca, filtro de valores zerados e cores |
+| `game_daily` | `!daily`, botão **Daily Contracts** | Um cartão por contrato, com monstro, progresso, recompensa e botão para trocar o monstro (com confirmação) |
+| `game_spells` | `!spells`, botão **Spells** | Lista das magias da vocação, com busca, magias bloqueadas em vermelho e clique para abrir os detalhes |
+| `game_spellinfo` | `!spell <nome>` | Descrição simples da magia, **o seu dano ou cura** calculado com os seus atributos e uma **árvore de glifos** (2 nós, o glifo que você usa fica verde e cada nó mostra o que muda) |
+| `game_bestiary` | `!bestiary`, botão **Bestiary** | Lista dos monstros descobertos com nível e kills, e a ficha de cada um (vida, defesa, resistências e loot completo) |
+| `game_vocations` e `game_vocationinfo` | `!vocations`, `!vocation <nome>`, botão **Vocations** | Lista de vocações com descrição, **gráfico de radar** (facilidade, dano single, dano em área, sobrevivência, mobilidade e suporte) e ficha com stats por level |
+| `game_achievements` | botão **Achievements** | Conquistas por categoria e por vocação, com progresso, recompensas, filtros e as mais próximas de completar. Atualiza sozinha ao desbloquear |
+| `game_titles` | botão **Titles** | Títulos por categoria (level, skills, kills, bosses e coleção), com progresso, bônus e botão para vestir (só dentro de protection zone) |
+| `game_ranking` | `!rank`, botão **Ranking** | Rankings de level e de cada skill, e o de achievements, com pódio e o seu personagem destacado |
+| `game_buffs` | `!buffs`, botão **Buffs** | Mini janela no painel direito com os buffs ativos e a contagem regressiva |
+| `game_damagestats` | botão **Damage Statistics** | Mini janela no painel direito com dano causado e recebido **por elemento**, cura, DPS e botão de reset (a sessão zera ao relogar) |
+
+As mini janelas (buffs e estatísticas de dano) funcionam como a de Skills: dá para arrastar, ancorar em outro painel e minimizar.
+
+### Como funciona (para quem mexe no código)
+
+- Os módulos ficam em `modules/game_*`. O `game_textwindow` entrega os textos do servidor ao módulo certo; se nenhum aceitar, abre a caixa de texto normal.
+- Achievements, títulos, buffs e estatísticas de dano usam **extended opcode** (101, 102, 103 e 100). Por isso o `GameExtendedOpcode` está ligado em `modules/game_features/features.lua` e o servidor precisa dos scripts correspondentes (`data/creaturescripts/scripts/extendedopcode.lua`).
+- O radar das vocações é desenhado em Lua (`modules/game_vocations/radar.lua`), que gera uma imagem PNG na hora.
+- O servidor também filtra GMs e contas de staff dos rankings.
+
+### Outros ajustes
+
+- **vBot 4.8 (Attack Bot):** o campo CD de cada magia agora aceita **segundos** (valores de 1 a 99) além de milissegundos, o que corrige a rotação de magias que travava na primeira da lista.
+- Ícones novos em `data/images/topbuttons/` para os botões acima.
+
+---
+
+# OTClientV8 (README original)
 
 OTClientV8 is highly optimized, cross-platform tile based 2d game engine built with c++17, lua, physfs, OpenGL ES 2.0 and OpenAL.
 It has been created as alternative client for game called [Tibia](https://tibia.com/), but now it's much more functional and powerful.
