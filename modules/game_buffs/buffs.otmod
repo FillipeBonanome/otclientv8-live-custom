@@ -1,0 +1,8 @@
+Module
+  name: game_buffs
+  description: Active buffs mini window with countdowns (fed by extended opcode 103)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ buffs ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -32,6 +32,7 @@ Module
     - game_achievements
     - game_titles
     - game_ranking
+    - game_buffs
     - game_playertrade
     - game_bugreport
     - game_playerdeath

@@ -1,0 +1,55 @@
+BuffRow < UIWidget
+  height: 32
+  background-color: #00000044
+  margin-top: 2
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 3
+    margin-left: 5
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: time
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 3
+    margin-right: 5
+    color: #c8c8c8
+    text-auto-resize: true
+    phantom: true
+
+  ProgressBar
+    id: bar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 5
+    height: 8
+    background-color: #3fa34d
+    phantom: true
+
+MiniWindow
+  id: buffsWindow
+  !text: tr('Buffs')
+  height: 200
+  icon: /images/topbuttons/buffs
+  @onClose: modules.game_buffs.onMiniWindowClose()
+  &save: true
+  &autoOpen: false
+
+  MiniWindowContents
+    padding-left: 5
+    padding-right: 5
+    layout: verticalBox
+
+    Label
+      id: empty
+      margin-top: 6
+      text-align: center
+      color: #a0a0a0
+      text: No active buffs
