@@ -1,0 +1,44 @@
+DamageSection < UIWidget
+  height: 20
+  background-color: #00000066
+  font: verdana-11px-rounded
+  color: #ffd45a
+  text-align: left
+  text-offset: 6 3
+  focusable: false
+  margin-top: 6
+
+DamageBar < ProgressBar
+  height: 16
+  margin-top: 2
+  margin-left: 4
+  margin-right: 4
+
+MiniWindow
+  id: damageStatsWindow
+  !text: tr('Damage Statistics')
+  height: 300
+  icon: /images/topbuttons/damagestats
+  @onClose: modules.game_damagestats.onMiniWindowClose()
+  &save: true
+  &autoOpen: false
+
+  MiniWindowContents
+    padding-left: 5
+    padding-right: 5
+    layout: verticalBox
+
+    Label
+      id: summary
+      margin-top: 4
+      text-align: center
+      text-wrap: true
+      text-auto-resize: true
+      color: #c8c8c8
+      text: -
+
+    Button
+      id: resetButton
+      !text: tr('Reset statistics')
+      margin-top: 4
+      height: 20

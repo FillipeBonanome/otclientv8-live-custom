@@ -1,0 +1,8 @@
+Module
+  name: game_damagestats
+  description: Damage statistics window (damage dealt/received by element, healing), fed by the server through extended opcode
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ damagestats ]
+  @onLoad: init()
+  @onUnload: terminate()
