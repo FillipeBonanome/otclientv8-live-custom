@@ -1,0 +1,8 @@
+Module
+  name: game_achievements
+  description: Achievements window with categories, vocation sub categories, progress and filters (fed by extended opcode 101)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ achievements ]
+  @onLoad: init()
+  @onUnload: terminate()

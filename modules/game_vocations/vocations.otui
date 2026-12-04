@@ -1,9 +1,13 @@
 VocationRow < UIWidget
   height: 22
   background-color: alpha
+  border-width: 0
 
   $hover:
     background-color: #ffffff22
+
+  $on:
+    background-color: #4a78c8aa
 
   Label
     id: name
@@ -26,7 +30,7 @@ VocationRow < UIWidget
 VocationsWindow < MainWindow
   id: vocationsWindow
   !text: tr('Vocations')
-  size: 600 440
+  size: 600 580
   @onEscape: modules.game_vocations.hide()
 
   ScrollablePanel
@@ -72,6 +76,63 @@ VocationsWindow < MainWindow
     color: #a0a0a0
     height: 14
     text: -
+
+  Panel
+    id: radarPanel
+    anchors.top: prev.bottom
+    anchors.left: listScroll.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 6
+    height: 240
+
+    UIWidget
+      id: radar
+      size: 190 190
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.verticalCenter: parent.verticalCenter
+
+    Label
+      id: axis1
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #e0e0e0
+      text-auto-resize: true
+
+    Label
+      id: axis2
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #e0e0e0
+      text-auto-resize: true
+
+    Label
+      id: axis3
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #e0e0e0
+      text-auto-resize: true
+
+    Label
+      id: axis4
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #e0e0e0
+      text-auto-resize: true
+
+    Label
+      id: axis5
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #e0e0e0
+      text-auto-resize: true
+
+    Label
+      id: axis6
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #e0e0e0
+      text-auto-resize: true
 
   MultilineTextEdit
     id: description

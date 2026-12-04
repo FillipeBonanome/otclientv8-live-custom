@@ -1,0 +1,206 @@
+AchTreeRow < UIWidget
+  height: 22
+  background-color: alpha
+
+  $hover:
+    background-color: #ffffff22
+
+  $on:
+    background-color: #4a78c8aa
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: white
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: count
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    color: #c8c8c8
+    text-auto-resize: true
+    phantom: true
+
+AchHeader < UIWidget
+  height: 20
+  background-color: #00000066
+  font: verdana-11px-rounded
+  color: #ffd45a
+  text-align: left
+  text-offset: 6 3
+  focusable: false
+
+AchCard < Panel
+  height: 76
+  image-source: /images/ui/panel_flat
+  image-border: 1
+  padding: 6
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    color: white
+    font: verdana-11px-rounded
+    text-auto-resize: true
+
+  Label
+    id: points
+    anchors.top: parent.top
+    anchors.right: parent.right
+    color: #ffd45a
+    text-auto-resize: true
+
+  Label
+    id: description
+    anchors.top: title.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    height: 14
+    color: #b0b0b0
+    text-align: left
+
+  ProgressBar
+    id: progress
+    background-color: #3fa34d
+    anchors.top: description.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+
+  Label
+    id: footer
+    anchors.top: progress.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    height: 12
+    color: #8fb0d0
+    text-align: left
+
+AchBar < ProgressBar
+  height: 16
+  background-color: #3fa34d
+
+AchievementsWindow < MainWindow
+  id: achievementsWindow
+  !text: tr('Achievements')
+  size: 800 600
+  @onEscape: modules.game_achievements.hide()
+
+  Label
+    id: summary
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  ProgressBar
+    id: totalBar
+    background-color: #c8a030
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  TextEdit
+    id: search
+    width: 240
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    placeholder: Search achievement...
+
+  Button
+    id: filterAll
+    !text: tr('All')
+    width: 80
+    anchors.top: search.top
+    anchors.left: search.right
+    margin-left: 12
+
+  Button
+    id: filterDone
+    !text: tr('Unlocked')
+    width: 80
+    anchors.top: search.top
+    anchors.left: prev.right
+    margin-left: 4
+
+  Button
+    id: filterPending
+    !text: tr('Pending')
+    width: 80
+    anchors.top: search.top
+    anchors.left: prev.right
+    margin-left: 4
+
+  ScrollablePanel
+    id: tree
+    width: 210
+    anchors.top: search.bottom
+    anchors.left: parent.left
+    anchors.bottom: closeButton.top
+    margin-top: 8
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+    vertical-scrollbar: treeScroll
+
+  VerticalScrollBar
+    id: treeScroll
+    anchors.top: tree.top
+    anchors.bottom: tree.bottom
+    anchors.left: tree.right
+    margin-left: 2
+    step: 22
+    pixels-scroll: true
+
+  ScrollablePanel
+    id: content
+    anchors.top: search.bottom
+    anchors.left: treeScroll.right
+    anchors.right: contentScroll.left
+    anchors.bottom: closeButton.top
+    margin-top: 8
+    margin-left: 8
+    margin-bottom: 8
+    layout:
+      type: verticalBox
+      spacing: 4
+    vertical-scrollbar: contentScroll
+
+  VerticalScrollBar
+    id: contentScroll
+    anchors.top: search.bottom
+    anchors.bottom: closeButton.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 8
+    step: 40
+    pixels-scroll: true
+
+  Button
+    id: refreshButton
+    !text: tr('Refresh')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_achievements.hide()

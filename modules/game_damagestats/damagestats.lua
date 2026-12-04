@@ -17,7 +17,6 @@ local data
 local rowWidgets = {} -- the section headers and bars of the last refresh
 
 function init()
-  g_ui.importStyle('damagestats')
   ProtocolGame.registerExtendedOpcode(OPCODE, onOpcode)
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   button = modules.client_topmenu.addRightGameToggleButton('damageStatsButton', tr('Damage Statistics'), '/images/topbuttons/damagestats', toggle)

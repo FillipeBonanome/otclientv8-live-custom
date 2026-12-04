@@ -3,6 +3,6 @@ Module
   description: Vocation list window with the description of each vocation (!vocations)
   sandboxed: true
   dependencies: [ game_interface, client_topmenu ]
-  scripts: [ vocations ]
+  scripts: [ radar, vocations ]
   @onLoad: init()
   @onUnload: terminate()
