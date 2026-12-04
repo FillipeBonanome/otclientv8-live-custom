@@ -18,10 +18,35 @@ SpellPropRow < UIWidget
     color: white
     text-auto-resize: true
 
+GlyphNode < UIWidget
+  size: 200 50
+  background-color: #2a2a2a
+  border-width: 2
+  border-color: #606060
+
+  Label
+    id: letter
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 3
+    margin-left: 6
+    color: #a0a0a0
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: name
+    anchors.fill: parent
+    margin: 14 6 4 6
+    text-align: center
+    text-wrap: true
+    color: white
+    phantom: true
+
 SpellInfoWindow < MainWindow
   id: spellInfoWindow
   !text: tr('Spell')
-  size: 420 540
+  size: 580 680
   @onEscape: modules.game_spellinfo.hide()
 
   Label
@@ -35,9 +60,34 @@ SpellInfoWindow < MainWindow
     height: 16
     text: -
 
+  Label
+    id: words
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    color: #8fb0d0
+    height: 14
+    text: -
+
+  Label
+    id: yours
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 22
+    text-align: center
+    background-color: #00000066
+    color: #ffd45a
+    font: verdana-11px-rounded
+    text-offset: 0 4
+    text: -
+
   Panel
     id: props
-    anchors.top: title.bottom
+    anchors.top: prev.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 8
@@ -53,7 +103,7 @@ SpellInfoWindow < MainWindow
     anchors.top: props.bottom
     anchors.left: parent.left
     anchors.right: descScroll.left
-    anchors.bottom: closeButton.top
+    anchors.bottom: glyphPanel.top
     margin-top: 8
     margin-bottom: 8
     vertical-scrollbar: descScroll
@@ -61,11 +111,119 @@ SpellInfoWindow < MainWindow
 
   VerticalScrollBar
     id: descScroll
-    anchors.top: description.top
-    anchors.bottom: description.bottom
+    anchors.top: props.bottom
+    anchors.bottom: glyphPanel.top
     anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 8
     step: 16
     pixels-scroll: true
+
+  Panel
+    id: glyphPanel
+    anchors.bottom: closeButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 8
+    height: 290
+
+    Label
+      id: glyphTitle
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-align: center
+      color: #ffd45a
+      height: 14
+      text: Glyphs
+
+    Panel
+      id: tree
+      size: 520 140
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 4
+
+      GlyphNode
+        id: spellNode
+        size: 200 34
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-left: 160
+        margin-top: 2
+        background-color: #3a3a5a
+        border-color: #8a8ac8
+
+      Panel
+        id: lineTop
+        size: 2 24
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 36
+        margin-left: 259
+        background-color: #707070
+
+      Panel
+        id: lineBar
+        size: 300 2
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 60
+        margin-left: 109
+        background-color: #707070
+
+      Panel
+        id: lineA
+        size: 2 24
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 60
+        margin-left: 109
+        background-color: #707070
+
+      Panel
+        id: lineB
+        size: 2 24
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 60
+        margin-left: 407
+        background-color: #707070
+
+      GlyphNode
+        id: nodeA
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-left: 10
+        margin-top: 84
+
+      GlyphNode
+        id: nodeB
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-left: 310
+        margin-top: 84
+
+    MultilineTextEdit
+      id: glyphDescription
+      anchors.top: tree.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      height: 60
+      text-wrap: true
+
+    Label
+      id: glyphFooter
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      height: 30
+      text-wrap: true
+      text-align: left
+      color: #a0a0a0
+      text: -
 
   Button
     id: listButton
