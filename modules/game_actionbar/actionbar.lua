@@ -436,8 +436,8 @@ function setupButton(widget)
         menu:addOption(tr('Clear Action'), function() resetSlot(widget) end)
       end
       menu:display(mousePos)
-    elseif mouseButton == MouseLeftButton and widget.callback then 
-      widget.callback()
+    elseif mouseButton == MouseLeftButton and widget.callback then
+      widget.callback(true)
     end
   end
 
@@ -1073,10 +1073,30 @@ function setupAction(widget)
     end
   end
 
+  -- with chat mode on, keys that produce characters (A, 1, Shift+A...) must not fire the slot
+  -- (F-keys and Ctrl/Alt combos still work). Mouse clicks pass `true` to skip this check.
+  local innerCallback = widget.callback
+  if innerCallback then
+    widget.callback = function(fromClick)
+      if fromClick ~= true and isHotkeyBlockedByChat(widget.hotkey) then return end
+      return innerCallback()
+    end
+  end
+
   if widget.hotkey and widget.hotkey:len() > 0 and widget.callback then
     local gameRootPanel = modules.game_interface.getRootPanel()
     g_keyboard.bindKeyPress(widget.hotkey, widget.callback, gameRootPanel)
   end
+end
+
+function isHotkeyBlockedByChat(hotkey)
+  if not hotkey or not modules.game_console or not modules.game_console.isChatEnabled() then
+    return false
+  end
+  local h = hotkey:lower()
+  if h:find("^f%d+$") or h:find("%+f%d+$") then return false end -- F1..F12, with or without modifiers
+  if h:find("ctrl") or h:find("alt") then return false end
+  return true
 end
 
 function onSpellCooldown(iconId, duration)
