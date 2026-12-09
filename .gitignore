@@ -1,1 +1,8 @@
 *.log
+
+# backups of Tibia.dat/spr (100+ MB each, not versioned)
+/data/things/860 - 2/
+/data/things/860 - antes dos itens/
+/data/things/860 - backup/
+/data/things/860 - itens 1098/
+/data/things/860 para modificar/
