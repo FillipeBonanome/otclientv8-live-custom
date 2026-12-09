@@ -1,0 +1,303 @@
+TreeCircle < UIWidget
+  size: 48 48
+
+  UIWidget
+    id: icon
+    size: 32 32
+    anchors.centerIn: parent
+    phantom: true
+
+  Label
+    id: rank
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 2
+    margin-bottom: -2
+    color: #f0e8a0
+    text-auto-resize: true
+    phantom: true
+
+TreeHalf < UIWidget
+  size: 32 64
+
+  Label
+    id: letter
+    anchors.centerIn: parent
+    color: white
+    font: verdana-11px-rounded
+    text-auto-resize: true
+    phantom: true
+
+TreeRing < UIWidget
+  phantom: true
+
+TreeLine < UIWidget
+  phantom: true
+  background-color: #e0c070
+
+TreeCard < UIWidget
+  size: 148 120
+  background-color: #1e1e22
+  border-width: 1
+  border-color: #505058
+
+  $hover:
+    background-color: #2c2c34
+    border-color: #ffd45a
+
+  TreeCircle
+    id: circle
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
+    phantom: true
+
+  Label
+    id: name
+    anchors.top: circle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 14
+    text-align: center
+    color: white
+    phantom: true
+
+  Label
+    id: progress
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    text-align: center
+    color: #8fb0d0
+    phantom: true
+
+  Label
+    id: glyph
+    anchors.top: progress.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    text-align: center
+    color: #d9a05a
+    phantom: true
+
+SpellTreeListWindow < MainWindow
+  id: spellTreeListWindow
+  !text: tr('Skill trees')
+  size: 540 460
+  @onEscape: modules.game_spelltree.closeList()
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  Label
+    id: points
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    color: #8fb0d0
+    height: 14
+    text: -
+
+  ScrollablePanel
+    id: cards
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: cardsScroll.left
+    anchors.bottom: listCloseButton.top
+    margin-top: 8
+    margin-bottom: 8
+    layout:
+      type: grid
+      cell-size: 148 120
+      cell-spacing: 8
+      flow: true
+    vertical-scrollbar: cardsScroll
+
+  VerticalScrollBar
+    id: cardsScroll
+    anchors.top: points.bottom
+    anchors.bottom: listCloseButton.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 8
+    step: 24
+    pixels-scroll: true
+
+  Label
+    id: empty
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    text-align: center
+    text-wrap: true
+    width: 360
+    color: #909090
+    visible: false
+    text: -
+
+  Button
+    id: listCloseButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_spelltree.closeList()
+
+SpellTreeWindow < MainWindow
+  id: spellTreeWindow
+  !text: tr('Skill tree')
+  size: 810 620
+  @onEscape: modules.game_spelltree.close()
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #ffd45a
+    font: verdana-11px-rounded
+    height: 16
+    text: -
+
+  Label
+    id: points
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    color: #8fb0d0
+    height: 14
+    text: -
+
+  Panel
+    id: tree
+    size: 440 450
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    margin-left: 4
+
+  Panel
+    id: divider
+    width: 2
+    anchors.top: tree.top
+    anchors.bottom: tree.bottom
+    anchors.left: tree.right
+    margin-left: 16
+    background-color: #606060
+
+  Button
+    id: infoButton
+    !text: tr('Spell info')
+    width: 90
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: resetButton
+    !text: tr('Reset tree')
+    width: 90
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    margin-left: 8
+
+  Button
+    id: listButton
+    !text: tr('Tree list')
+    width: 90
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    margin-left: 8
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 80
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @onClick: modules.game_spelltree.close()
+
+SpellTreeDetail < Panel
+  id: spellTreeDetail
+  width: 290
+  padding: 4
+  anchors.top: tree.top
+  anchors.bottom: tree.bottom
+  anchors.left: divider.right
+  margin-left: 14
+
+  TreeCircle
+    id: preview
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: preview.right
+    anchors.right: parent.right
+    margin-left: 10
+    height: 30
+    text-wrap: true
+    color: #ffd45a
+    font: verdana-11px-rounded
+    text: -
+
+  Label
+    id: status
+    anchors.top: name.bottom
+    anchors.left: preview.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 2
+    height: 14
+    color: #a0c0e0
+    text: -
+
+  Label
+    id: description
+    anchors.top: preview.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 12
+    height: 96
+    text-wrap: true
+    text-align: topLeft
+    color: #d8d8d8
+    text: -
+
+  Label
+    id: reason
+    anchors.top: description.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 80
+    text-wrap: true
+    text-align: topLeft
+    color: #e08060
+    text: -
+
+  Button
+    id: buyButton
+    !text: tr('Add point')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 24

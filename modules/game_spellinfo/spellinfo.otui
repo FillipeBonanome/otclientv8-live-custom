@@ -233,6 +233,15 @@ SpellInfoWindow < MainWindow
     anchors.left: parent.left
 
   Button
+    id: treeButton
+    !text: tr('Skill tree')
+    width: 110
+    visible: false
+    anchors.bottom: parent.bottom
+    anchors.left: listButton.right
+    margin-left: 8
+
+  Button
     id: closeButton
     !text: tr('Close')
     width: 80

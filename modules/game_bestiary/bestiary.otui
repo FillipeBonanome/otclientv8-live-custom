@@ -518,7 +518,7 @@ BestiarySheetWindow < MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 10
-    height: 18
+    height: 36
     background-color: #00000066
     text-align: center
     color: white

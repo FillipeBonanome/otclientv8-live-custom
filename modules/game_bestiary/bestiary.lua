@@ -133,8 +133,12 @@ function onOpcode(protocol, opcode, buffer)
       lists = {}
       showOverview()
     elseif lines[1] and lines[1]:sub(1, 2) == 'L|' then
-      local category = split(lines[1])[2] or ''
+      local header = split(lines[1])
+      local category = header[2] or ''
+      local page, pages = tonumber(header[3]), tonumber(header[4])
+      -- a long category (the Bosses) comes in pages: "L|Name|page|pages"; the first page starts the list, the next ones are added to it
       local list = { items = {}, truncated = false }
+      if page and page > 0 and lists[category] and lists[category].loading then list = lists[category] end
       for i = 2, #lines do
         if lines[i] == 'TRUNC' then
           list.truncated = true
@@ -148,6 +152,11 @@ function onOpcode(protocol, opcode, buffer)
         end
       end
       lists[category] = list
+      list.loading = false
+      if page and pages and page + 1 < pages then
+        list.loading = true
+        request('category|' .. category .. '|' .. (page + 1))
+      end
       if listWindow and category == selectedCategory then renderCards() end
     end
   end)
@@ -384,7 +393,8 @@ end
 
 -- sheet of a monster (extended opcode 108) -------------------------------------------------------------------------
 -- "D|name|id" "S|outfit" "K|kills|level|maxLevel|expBonus|points|maxPoints|killsToNext|killsPerLevel" "H|hp" "E|exp" "A|armor|defense|speed"
--- "V|elementsKnown|lootKnown|chancesKnown" "R|element|percent" "L|itemId|clientId|name|tier|chance"
+-- "V|elementsKnown|lootKnown|chancesKnown|attacksKnown" "R|element|percent" "L|itemId|clientId|name|tier|chance"
+-- "N|suggestedLevel" "B|kind|element|min|max|intervalMs|chance|range" (one damaging attack; kind = melee, ranged or area)
 local SHEET_OPCODE = 108
 local TIER_ORDER = { 'common', 'uncommon', 'rare', 'veryrare' }
 local TIERS = {
@@ -393,6 +403,9 @@ local TIERS = {
   rare = { label = 'Rare', color = '#3f8fff' },
   veryrare = { label = 'Very rare', color = '#b050ff' },
 }
+local ELEMENT_COLORS = { physical = '#c8c8c8', energy = '#d070ff', earth = '#5fbf3f', fire = '#ff7a30', ice = '#6fd0ff', holy = '#ffe070',
+                         death = '#a0a0a0', drown = '#4f8fff', lifedrain = '#e04040', manadrain = '#5f5fff', healing = '#3fbf3f', undefined = '#c8c8c8' }
+local KIND_NAMES = { melee = 'melee', ranged = 'ranged', area = 'area' }
 local RESIST_GOOD, RESIST_BAD = '#3fbf3f', '#e04040'
 local ELEMENT_NAMES = { physical = 'Physical', energy = 'Energy', earth = 'Earth', fire = 'Fire', ice = 'Ice', holy = 'Holy', death = 'Death', drown = 'Drown' }
 
@@ -420,6 +433,19 @@ local function infoLabel(parent, text, color)
   label:setTextWrap(true)
   label:setTextAutoResize(true)
   label:setMarginTop(6)
+  return label
+end
+
+local function addAttackRow(parent, a)
+  local label = g_ui.createWidget('Label', parent)
+  local text = string.format('%s (%s)   %s - %s   every %.1fs   %d%%', ELEMENT_NAMES[a.element] or a.element, KIND_NAMES[a.kind] or a.kind,
+    formatNumber(a.min), formatNumber(a.max), a.interval / 1000, a.chance)
+  if a.range > 0 then text = text .. '   range ' .. a.range end
+  label:setText(text)
+  label:setColor(ELEMENT_COLORS[a.element] or '#c8c8c8')
+  label:setMarginTop(3)
+  label:setMarginLeft(6)
+  label:setTextAlign(AlignLeft)
   return label
 end
 
@@ -452,7 +478,7 @@ end
 
 function onSheetOpcode(protocol, opcode, buffer)
   local ok, err = pcall(function()
-    local sheet = { resists = {}, loot = {}, known = {} }
+    local sheet = { resists = {}, loot = {}, known = {}, attacks = {} }
     for _, line in ipairs(splitLines(tostring(buffer))) do
       local p = split(line)
       if p[1] == 'D' then sheet.name, sheet.id = p[2], p[3]
@@ -463,8 +489,12 @@ function onSheetOpcode(protocol, opcode, buffer)
         sheet.perLevel = p[9] or ''
       elseif p[1] == 'H' then sheet.hp = p[2]
       elseif p[1] == 'E' then sheet.exp = p[2]
+      elseif p[1] == 'N' then sheet.suggested = p[2]
+      elseif p[1] == 'B' then
+        table.insert(sheet.attacks, { kind = p[2] or 'ranged', element = p[3] or 'physical', min = tonumber(p[4]) or 0, max = tonumber(p[5]) or 0,
+                                      interval = tonumber(p[6]) or 2000, chance = tonumber(p[7]) or 100, range = tonumber(p[8]) or 0 })
       elseif p[1] == 'A' then sheet.armor, sheet.defense, sheet.speed = p[2], p[3], p[4]
-      elseif p[1] == 'V' then sheet.known = { elements = p[2] == '1', loot = p[3] == '1', chances = p[4] == '1' }
+      elseif p[1] == 'V' then sheet.known = { elements = p[2] == '1', loot = p[3] == '1', chances = p[4] == '1', attacks = p[5] == '1' }
       elseif p[1] == 'R' then table.insert(sheet.resists, { element = p[2], value = tonumber(p[3]) or 0 })
       elseif p[1] == 'L' then
         table.insert(sheet.loot, { id = tonumber(p[2]) or 0, clientId = tonumber(p[3]) or 0, name = p[4] or '?', tier = p[5] or 'common',
@@ -510,18 +540,30 @@ function showSheet(sheet)
   end
 
   local function value(v) return (v == nil or v == '?') and '???' or v end
-  w.stats:setText(string.format('Hitpoints %s   |   Experience %s   |   Armor %s   |   Defense %s   |   Speed %s',
-    value(sheet.hp), value(sheet.exp), value(sheet.armor), value(sheet.defense), value(sheet.speed)))
+  w.stats:setText(string.format('Suggested level %s   |   Hitpoints %s   |   Experience %s\nArmor %s   |   Defense %s   |   Speed %s',
+    value(sheet.suggested), value(sheet.hp), value(sheet.exp), value(sheet.armor), value(sheet.defense), value(sheet.speed)))
 
   -- resistances (bars) and loot (by rarity group)
   local content = w.content
   content:destroyChildren()
+  sectionHeader(content, 'Attacks')
+  if sheet.known.attacks then
+    if #sheet.attacks == 0 then
+      infoLabel(content, 'This creature has no damaging attacks that the bestiary can list.')
+    else
+      for _, a in ipairs(sheet.attacks) do addAttackRow(content, a) end
+      infoLabel(content, 'Damage range, how often the attack is tried (interval and chance) and its reach. Special abilities are not listed.')
+    end
+  else
+    infoLabel(content, 'Unknown. Reach knowledge level 2 to learn how this creature attacks.')
+  end
+
   sectionHeader(content, 'Resistances')
   if sheet.known.elements then
     for _, r in ipairs(sheet.resists) do addResistRow(content, r.element, r.value) end
     infoLabel(content, 'Green: the creature resists the element. Red: it takes extra damage from it.')
   else
-    infoLabel(content, 'Unknown. Reach knowledge level 3 to learn how this creature resists each element.')
+    infoLabel(content, 'Unknown. Reach knowledge level 2 to learn how this creature resists each element.')
   end
 
   sectionHeader(content, 'Loot')

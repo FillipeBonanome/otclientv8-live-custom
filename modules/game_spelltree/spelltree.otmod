@@ -1,0 +1,8 @@
+Module
+  name: game_spelltree
+  description: Skill tree of a spell (round nodes with icons, details panel on the right of the screen)
+  sandboxed: true
+  dependencies: [ game_interface, client_topmenu ]
+  scripts: [ spelltree ]
+  @onLoad: init()
+  @onUnload: terminate()

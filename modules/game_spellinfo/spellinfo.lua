@@ -2,6 +2,10 @@
 -- Text: name, blank, "Key: value" lines (and plain notes), blank, description, then optionally a blank line and
 --   "Glyphs:" / "Glifos:", "A) name: description", "B) name: description", "Your glyph: B" / "Seu glifo: B" (or a "no glyph" sentence), notes.
 -- The properties that start with "Your" / "Seu" / "Sua" (the damage or healing of the player) are shown highlighted.
+-- Spells with a skill tree add, at the end: "Tree:" / "Arvore:", one line per node
+--   N|id|tier|glyph|flags|rank|max|cost|state|icon|reason|name|description
+-- and "Points: n" / "Pontos: n". The window then has a "Skill tree" button that opens the game_spelltree module, which also
+-- receives the refreshed text after a node is bought (it asks for it with !spell and this module forwards it).
 local window
 local info          -- parsed spell
 local selectedGlyph
@@ -25,10 +29,25 @@ function hide()
   if window then window:hide() end
 end
 
+local function parseNode(line)
+  local parts = {}
+  for piece in (line .. '|'):gmatch('(.-)|') do table.insert(parts, piece) end
+  if parts[1] ~= 'N' or #parts < 13 then return nil end
+  local description = {}
+  for k = 13, #parts do table.insert(description, parts[k]) end
+  return {
+    id = parts[2], tier = tonumber(parts[3]) or 1,
+    glyph = parts[4] ~= '-' and parts[4] or nil,
+    keystone = parts[5]:find('K', 1, true) ~= nil,
+    rank = tonumber(parts[6]) or 0, max = tonumber(parts[7]) or 1, cost = tonumber(parts[8]) or 0,
+    state = parts[9], icon = parts[10], reason = parts[11], name = parts[12], description = table.concat(description, '|')
+  }
+end
+
 local function parse(text)
   local lines = {}
   for line in (text .. "\n"):gmatch("(.-)\r?\n") do table.insert(lines, line) end
-  local spell = { name = lines[1] or '', words = '', yours = nil, props = {}, notes = {}, description = '', glyphs = {}, owned = nil, footer = {} }
+  local spell = { name = lines[1] or '', words = '', yours = nil, props = {}, notes = {}, description = '', glyphs = {}, owned = nil, footer = {}, nodes = {}, points = 0 }
 
   local i = 3
   while i <= #lines and lines[i] ~= '' do
@@ -56,11 +75,21 @@ local function parse(text)
   end
   spell.description = table.concat(desc, ' ')
 
-  -- glyphs and everything after
-  local inGlyphs = false
+  -- glyphs, the tree and everything after
+  local inGlyphs, inTree = false, false
   for j = i + 1, #lines do
     local line = lines[j]
-    if line == 'Glyphs:' or line == 'Glifos:' then
+    if line == 'Tree:' or line == 'Arvore:' then
+      inTree, inGlyphs = true, false
+    elseif inTree then
+      local node = parseNode(line)
+      if node then
+        table.insert(spell.nodes, node)
+      else
+        local points = line:match("^Points: (%d+)") or line:match("^Pontos: (%d+)")
+        if points then spell.points = tonumber(points) end
+      end
+    elseif line == 'Glyphs:' or line == 'Glifos:' then
       inGlyphs = true
     elseif inGlyphs and line ~= '' then
       local letter, name, text = line:match("^([AB])%) (.-): (.*)$")
@@ -84,7 +113,16 @@ function handleText(itemId, text)
     return false
   end
   local ok, err = pcall(function()
-    info = parse(text)
+    local parsed = parse(text)
+
+    -- the skill tree window asked for this text (after learning a node): it takes it and this window stays closed
+    local tree = modules.game_spelltree
+    if tree and #parsed.nodes > 0 and tree.wants(parsed.name) then
+      tree.update(parsed)
+      return
+    end
+
+    info = parsed
     ensureWindow()
     render()
     window:show()
@@ -165,6 +203,8 @@ function render()
   window.description:setEditable(false)
   window.description:setCursorVisible(false)
 
+  window.treeButton:setVisible(#info.nodes > 0)
+
   local hasGlyphs = info.glyphs.A ~= nil or info.glyphs.B ~= nil
   local panel = window.glyphPanel
   panel:setVisible(hasGlyphs)
@@ -187,5 +227,11 @@ function ensureWindow()
   window.listButton.onClick = function()
     hide()
     if g_game.isOnline() then g_game.talk('!spells') end
+  end
+  window.treeButton.onClick = function()
+    if info and modules.game_spelltree then
+      hide()
+      modules.game_spelltree.open(info)
+    end
   end
 end

@@ -25,6 +25,7 @@ Module
     - game_daily
     - game_spells
     - game_spellinfo
+    - game_spelltree
     - game_bestiary
     - game_damagestats
     - game_vocationinfo
